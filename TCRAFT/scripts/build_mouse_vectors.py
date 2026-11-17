@@ -8,7 +8,7 @@ Build the complete plasmid sequences for the mouse TCRAFT cloning vectors (to be
         ...GCCGCCACC ATG a GAAGAGC [promoter-GFP dropout] GCTCTTC a TGA GGAATT...   (SapI overhangs ATG / TGA)
      and the SapI site in the pUC origin removed by a single point change (as Gaglione et al. did).
 
-Skeletons: Kan+ori = nt 3442-end of the platform KanR plasmid; Cam+ori = the cat + pUC-ori block of the platform
+Skeletons: Kan+ori = nt 3442-end of pKL0015 (the ClutchBio KanR plasmid); Cam+ori = the cat + pUC-ori block of the platform
 CamR plasmid with its single EcoRV site (5 nt after the cat stop) mutated GATATC->GATTTC.
 Inputs: references/mouse/{TRBV,TRAV}_vector_inserts.csv, *_OH_frags.csv, TRAC_nt_conserved.txt, vectors/source/*.fa
 Outputs: references/mouse/vectors/{Step1_TRBV_plasmids,Step2_TRAV_plasmids}.csv, skeleton_*.fa,
@@ -75,7 +75,7 @@ def record(name, short, desc, seq, feats):
 
 
 def main():
-    plat = read_fa(SRC / "platform_KanR_URA3_GFP.fa")
+    plat = read_fa(SRC / "pKL0015.fa")  # ClutchBio KanR plasmid
     cam = read_fa(SRC / "platform_CamR_part.fa")
     base = read_fa(SRC / "pMSCV_TCR_base.fa")
 
@@ -100,7 +100,7 @@ def main():
     for nm, sk in (("skeleton_KanR_ori", skelK), ("skeleton_CamR_ori", skelC)):
         a = audit(sk)
         assert not any(a.values()), f"{nm} has sites: {a}"
-        write_fa(VEC / f"{nm}.fa", nm, sk)
+        write_fa(VEC / f"{nm}.fa", nm + (" (pKL0015 nt 3442-5205)" if "Kan" in nm else " (cat + pUC ori from platform CamR plasmid; EcoRV site removed)"), sk)
         print(f"{nm}: {len(sk)} bp, site-free for {list(SITES)}")
 
     # ------------------------------------------------------------------ Step 1: TRBV-TRAC (KanR)
@@ -120,13 +120,13 @@ def main():
                  ("spacer + SapI site (step-3 cut, rev)", SAPI_R)]
         insert = "".join(p for _, p in parts).upper()
         seq = skelK + insert
-        pos, feats = len(skelK), [feat(0, len(skelK), "Kan+ori backbone"), feat(kan_i, kan_i + kan_len, "KanR", "CDS", 1)]
+        pos, feats = len(skelK), [feat(0, len(skelK), "Kan+ori backbone (pKL0015 nt 3442-5205)"), feat(kan_i, kan_i + kan_len, "KanR", "CDS", 1)]
         for lab, p in parts:
             feats.append(feat(pos, pos + len(p), f"{gene}: {lab}"))
             pos += len(p)
         gbn += 1
         name = f"pTCRAFT-S1-{gene}"
-        SeqIO.write(record(name, f"pTCRAFT_S1_{gbn:02d}", f"TCRAFT step-1 vector {gene} (set {oh1.loc[gene,'set']}); KanR", seq, feats),
+        SeqIO.write(record(name, f"pTCRAFT_S1_{gbn:02d}", f"TCRAFT step-1 vector {gene} (set {oh1.loc[gene,'set']}); KanR backbone from pKL0015", seq, feats),
                     VEC / "gb" / f"{name}.gb", "genbank")
         rows1.append(dict(TRBV=gene, plasmid=name, Sequence=seq))
         qc.append(dict(plasmid=name, step=1, length=len(seq), **audit(seq)))

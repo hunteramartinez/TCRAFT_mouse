@@ -1,5 +1,5 @@
 LOCUS       pTCRAFT_S1_16           2568 bp    DNA     circular UNK 01-JAN-1980
-DEFINITION  TCRAFT step-1 vector TRBV19 (set A); KanR.
+DEFINITION  TCRAFT step-1 vector TRBV19 (set A); KanR backbone from pKL0015.
 ACCESSION   pTCRAFT-S1-TRBV19
 VERSION     pTCRAFT-S1-TRBV19
 KEYWORDS    .
@@ -8,7 +8,7 @@ SOURCE      .
             .
 FEATURES             Location/Qualifiers
      misc_feature    1..1763
-                     /label="Kan+ori backbone"
+                     /label="Kan+ori backbone (pKL0015 nt 3442-5205)"
      CDS             917..1732
                      /label="KanR"
      misc_feature    1764..1771
