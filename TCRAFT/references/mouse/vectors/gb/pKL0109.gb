@@ -1,8 +1,8 @@
 LOCUS       pKL0109                 2618 bp    DNA     circular UNK 01-JAN-1980
 DEFINITION  Step-2 TRBC1-P2A-TRAV donor for TRAV14N-1 (pool B, BsaI step) | CamR
-            + pUC ori backbone | outer flanks with BsmBI + BsaI sites and
-            XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang TCTT to end |
-            GSG-P2A | TRAV14N-1 leader to internal overhang CTCA.
+            (cat) + pUC ori backbone (from pKL0010) | outer flanks with BsmBI +
+            BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang TCTT
+            to end | GSG-P2A | TRAV14N-1 leader to internal overhang CTCA.
 ACCESSION   pKL0109
 VERSION     pKL0109
 KEYWORDS    .
@@ -11,7 +11,7 @@ SOURCE      .
             .
 FEATURES             Location/Qualifiers
      misc_feature    1..1642
-                     /label="Cam+ori backbone"
+                     /label="Cam+ori backbone (pKL0010)"
      misc_feature    1643..1666
                      /label="TRAV14N-1: pool flank (cloning sites)"
      misc_feature    1667..2180

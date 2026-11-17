@@ -1,8 +1,9 @@
 LOCUS       pKL0087                 2602 bp    DNA     circular UNK 01-JAN-1980
 DEFINITION  Step-2 TRBC1-P2A-TRAV donor for TRAV10, TRAV10D (pool B, BsaI step)
-            | CamR + pUC ori backbone | outer flanks with BsmBI + BsaI sites and
-            XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang GCGA to end |
-            GSG-P2A | TRAV10 leader to internal overhang TTTA.
+            | CamR (cat) + pUC ori backbone (from pKL0010) | outer flanks with
+            BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from
+            overhang GCGA to end | GSG-P2A | TRAV10 leader to internal overhang
+            TTTA.
 ACCESSION   pKL0087
 VERSION     pKL0087
 KEYWORDS    .
@@ -11,7 +12,7 @@ SOURCE      .
             .
 FEATURES             Location/Qualifiers
      misc_feature    1..1642
-                     /label="Cam+ori backbone"
+                     /label="Cam+ori backbone (pKL0010)"
      misc_feature    1643..1666
                      /label="TRAV10: pool flank (cloning sites)"
      misc_feature    1667..2177

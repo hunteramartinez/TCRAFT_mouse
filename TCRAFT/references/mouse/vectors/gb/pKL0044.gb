@@ -1,8 +1,8 @@
 LOCUS       pKL0044                 2582 bp    DNA     circular UNK 01-JAN-1980
 DEFINITION  Step-2 TRBC1-P2A-TRAV donor for TRAV4-2 (pool A, BsmBI step) | CamR
-            + pUC ori backbone | outer flanks with BsmBI + BsaI sites and
-            XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang TTAC to end |
-            GSG-P2A | TRAV4-2 leader to internal overhang GATA.
+            (cat) + pUC ori backbone (from pKL0010) | outer flanks with BsmBI +
+            BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang TTAC
+            to end | GSG-P2A | TRAV4-2 leader to internal overhang GATA.
 ACCESSION   pKL0044
 VERSION     pKL0044
 KEYWORDS    .
@@ -11,7 +11,7 @@ SOURCE      .
             .
 FEATURES             Location/Qualifiers
      misc_feature    1..1642
-                     /label="Cam+ori backbone"
+                     /label="Cam+ori backbone (pKL0010)"
      misc_feature    1643..1666
                      /label="TRAV4-2: pool flank (cloning sites)"
      misc_feature    1667..2179

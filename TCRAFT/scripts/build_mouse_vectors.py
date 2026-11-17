@@ -8,8 +8,9 @@ Build the complete plasmid sequences for the mouse TCRAFT cloning vectors (to be
         ...GCCGCCACC ATG a GAAGAGC [promoter-GFP dropout] GCTCTTC a TGA GGAATT...   (SapI overhangs ATG / TGA)
      and the SapI site in the pUC origin removed by a single point change (as Gaglione et al. did).
 
-Skeletons: Kan+ori = nt 3442-end of pKL0015 (the ClutchBio KanR plasmid); Cam+ori = the cat + pUC-ori block of the platform
-CamR plasmid with its single EcoRV site (5 nt after the cat stop) mutated GATATC->GATTTC.
+Skeletons: Kan+ori = nt 3442-end of pKL0015 (the ClutchBio KanR plasmid); Cam+ori = the cat + pUC-ori block of pKL0010
+(the ClutchBio CamR plasmid, after its BsaI-flanked Type 7 insert) with its single EcoRV site (5 nt after the cat stop)
+mutated GATATC->GATTTC.
 Inputs: references/mouse/{TRBV,TRAV}_vector_inserts.csv, *_OH_frags.csv, TRAC_nt_conserved.txt, vectors/source/*.fa
 Outputs: references/mouse/vectors/{Step1_TRBV_plasmids,Step2_TRAV_plasmids}.csv, skeleton_*.fa,
          pMSCV_destination_SapI.{fa,gb}, vector_QC.csv, gb/*.gb
@@ -92,7 +93,7 @@ def record(name, short, desc, seq, feats):
 
 def main():
     plat = read_fa(SRC / "pKL0015.fa")  # ClutchBio KanR plasmid
-    cam = read_fa(SRC / "platform_CamR_part.fa")
+    cam = read_fa(SRC / "pKL0010.fa")  # ClutchBio CamR plasmid
     base = read_fa(SRC / "pMSCV_TCR_base.fa")
 
     # ------------------------------------------------------------------ skeletons
@@ -116,7 +117,7 @@ def main():
     for nm, sk in (("skeleton_KanR_ori", skelK), ("skeleton_CamR_ori", skelC)):
         a = audit(sk)
         assert not any(a.values()), f"{nm} has sites: {a}"
-        write_fa(VEC / f"{nm}.fa", nm + (" (pKL0015 nt 3442-5205)" if "Kan" in nm else " (cat + pUC ori from platform CamR plasmid; EcoRV site removed)"), sk)
+        write_fa(VEC / f"{nm}.fa", nm + (" (pKL0015 nt 3442-5205)" if "Kan" in nm else " (cat + pUC ori from pKL0010; EcoRV site removed)"), sk)
         print(f"{nm}: {len(sk)} bp, site-free for {list(SITES)}")
 
     # ------------------------------------------------------------------ Step 1: TRBV-TRAC (KanR)
@@ -170,13 +171,13 @@ def main():
             name = next_name()
             parts = [("pool flank (cloning sites)", head), ("TRBC1 from OH to end", trbc_r), ("GSG-P2A", p2a),
                      ("TRAV leader->OH", trav_l), ("pool flank (cloning sites)", tail)]
-            pos, feats = len(skelC), [feat(0, len(skelC), "Cam+ori backbone")]
+            pos, feats = len(skelC), [feat(0, len(skelC), "Cam+ori backbone (pKL0010)")]
             for lab, p in parts:
                 feats.append(feat(pos, pos + len(p), f"{grp}: {lab}"))
                 pos += len(p)
             members_txt = ", ".join(sorted(members.get(grp, [gene]), key=natural_key))
             pool = oh2.loc[gene, "set"]
-            desc = (f"Step-2 TRBC1-P2A-TRAV donor for {members_txt} (pool {pool}, {'BsmBI' if pool == 'A' else 'BsaI'} step) | CamR + pUC ori backbone | "
+            desc = (f"Step-2 TRBC1-P2A-TRAV donor for {members_txt} (pool {pool}, {'BsmBI' if pool == 'A' else 'BsaI'} step) | CamR (cat) + pUC ori backbone (from pKL0010) | "
                     f"outer flanks with BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang {oh2.loc[gene,'TRBC']} to end | GSG-P2A | "
                     f"{grp} leader to internal overhang {oh2.loc[gene,'TRAV']}")
             SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")

@@ -1,8 +1,9 @@
 LOCUS       pKL0108                 2604 bp    DNA     circular UNK 01-JAN-1980
 DEFINITION  Step-2 TRBC1-P2A-TRAV donor for TRAV14D-3-DV8 (pool B, BsaI step) |
-            CamR + pUC ori backbone | outer flanks with BsmBI + BsaI sites and
-            XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang ACCA to end |
-            GSG-P2A | TRAV14D-3-DV8 leader to internal overhang GCGA.
+            CamR (cat) + pUC ori backbone (from pKL0010) | outer flanks with
+            BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from
+            overhang ACCA to end | GSG-P2A | TRAV14D-3-DV8 leader to internal
+            overhang GCGA.
 ACCESSION   pKL0108
 VERSION     pKL0108
 KEYWORDS    .
@@ -11,7 +12,7 @@ SOURCE      .
             .
 FEATURES             Location/Qualifiers
      misc_feature    1..1642
-                     /label="Cam+ori backbone"
+                     /label="Cam+ori backbone (pKL0010)"
      misc_feature    1643..1666
                      /label="TRAV14D-3-DV8: pool flank (cloning sites)"
      misc_feature    1667..2165
