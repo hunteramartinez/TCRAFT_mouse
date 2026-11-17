@@ -141,6 +141,10 @@ Complete plasmid sequences, intended to be synthesized directly (no platform par
 | 2 | `Step2_TRAV_plasmids.csv` (85 unique, 89 gene rows) | Cam + pUC ori (1,642 bp: cat + ori; EcoRV site removed) | pool-specific flank – `OH…TRBC1-P2A-TRAV…OH` – flank |
 | 3 | `pMSCV_destination_SapI.fa/.gb` | pMSCV (AmpR) | `…GCCGCCACC·ATG·a·GAAGAGC`–[J23119-RBS-GFP dropout]–`GCTCTTC·a·TGA·GGAATT…` |
 
+- **Plasmid names** (matching the ClutchBio naming) run `pKL0016`–`pKL0123`: Step 1 = pKL0016–pKL0037 (TRBV1 is pKL0016),
+  Step 2 = pKL0038–pKL0122 (85 unique donors), destination = pKL0123; `pKL0015` is the KanR source plasmid. Numbers follow
+  natural gene order. **`vectors/plasmid_order_list.csv` is the file to order from**: one row per unique plasmid with
+  `Client Name`, `Description` (everything in the vector), `Type` (circular), `Sequence`, length, step and genes.
 - Markers: Step 1 recipient = Kan, Step 2 donors = Cam, Step 3 destination = Amp, so each step's carry-over is counter-selected.
 - Step 3 uses SapI with **ATG / TGA** as the 3-nt overhangs; the destination keeps its Kozak (`GCCGCCACC`) and the
   downstream IRES-CD8 marker. GFP-dropout colonies (green) are unrecombined vector.

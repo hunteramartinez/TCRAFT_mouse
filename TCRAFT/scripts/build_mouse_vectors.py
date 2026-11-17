@@ -36,6 +36,8 @@ REF = ROOT / "TCRAFT" / "references" / "mouse"
 VEC = REF / "vectors"
 SRC = VEC / "source"
 (VEC / "gb").mkdir(exist_ok=True)
+for _old in (VEC / "gb").glob("*.gb"):  # remove stale maps from earlier naming
+    _old.unlink()
 
 SITES = {"BbsI": "GAAGAC", "BsaI": "GGTCTC", "BsmBI": "CGTCTC", "SapI": "GCTCTTC", "AarI": "CACCTGC",
          "XhoI": "CTCGAG", "NotI": "GCGGCCGC", "EcoRI": "GAATTC", "EcoRV": "GATATC", "XbaI": "TCTAGA"}
@@ -44,6 +46,20 @@ CASSETTE = "taGTCTTCGTCAcGAGACGTAATgGAGACCatgcGATATCcgtaGGTCTCgAAACCGTCTCgGGGTGA
 SAPI_F, SAPI_R = "GCTCTTCa", "aGAAGAGC"  # step-3 flanks: ...GCTCTTC a ATG ... TGA a GAAGAGC
 # E. coli constitutive promoter (BBa_J23119) + RBS (BBa_B0034) for the GFP dropout
 J23119, RBS = "TTGACAGCTAGCTCAGTCCTAGGTATAATGCTAGC", "AAAGAGGAGAAA"
+
+
+FIRST_NUMBER = 16  # pKL0015 is the KanR source plasmid; new plasmids are numbered upward from pKL0016
+_counter = [FIRST_NUMBER]
+
+
+def next_name():
+    n = f"pKL{_counter[0]:04d}"
+    _counter[0] += 1
+    return n
+
+
+def natural_key(x):
+    return [int(t) if t.isdigit() else t for t in re.findall(r"\d+|\D+", x)]
 
 
 def read_fa(p):
@@ -110,8 +126,8 @@ def main():
     conserved = (REF / "TRAC_nt_conserved.txt").read_text().strip().upper()
     assert conserved.endswith("TGA")
     members = json.load(open(REF / "overhang_sets.json"))["members"]
-    rows1, qc, gbn = [], [], 0
-    for gene in ins1.index:
+    rows1, qc, order = [], [], []
+    for gene in sorted(ins1.index, key=natural_key):
         left, tracr = fr1.loc[gene, "trbv_left_frag"], fr1.loc[gene, "trac_right_frag"]
         assert (left + CASSETTE + tracr).upper() == ins1.loc[gene, "Sequence"].upper()
         parts = [("SapI site (step-3 cut, fwd) + spacer", SAPI_F), ("TRBV leader->Cys104-side (ATG..OH)", left),
@@ -124,11 +140,14 @@ def main():
         for lab, p in parts:
             feats.append(feat(pos, pos + len(p), f"{gene}: {lab}"))
             pos += len(p)
-        gbn += 1
-        name = f"pTCRAFT-S1-{gene}"
-        SeqIO.write(record(name, f"pTCRAFT_S1_{gbn:02d}", f"TCRAFT step-1 vector {gene} (set {oh1.loc[gene,'set']}); KanR backbone from pKL0015", seq, feats),
-                    VEC / "gb" / f"{name}.gb", "genbank")
+        name = next_name()
+        desc = (f"Step-1 TRBV-TRAC vector for {gene} | KanR + pUC ori backbone (from pKL0015) | SapI step-3 flanks (ATG/TGA overhangs) | "
+                f"{gene} leader to Cys104 with internal overhang {oh1.loc[gene,'TRBV']} | BbsI stuffer with BsmBI/BsaI/EcoRV remnant-kill sites | "
+                f"mouse TRAC Cys (T48C, no LVL) from overhang {oh1.loc[gene,'TRAC']} to TGA stop")
+        SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")
         rows1.append(dict(TRBV=gene, plasmid=name, Sequence=seq))
+        order.append({"Client Name": name, "Description": desc, "Type": "circular", "Sequence": seq,
+                      "Length (bp)": len(seq), "Step": 1, "Genes": gene})
         qc.append(dict(plasmid=name, step=1, length=len(seq), **audit(seq)))
     pd.DataFrame(rows1).to_csv(VEC / "Step1_TRBV_plasmids.csv", index=False)
 
@@ -139,28 +158,33 @@ def main():
     p2a = (REF / "P2A.txt").read_text().strip().upper()
     grp_of = {g: grp for grp, gl in members.items() for g in gl}
     rows2, made = [], {}
-    for gene in ins2.index:
+    for gene in sorted(ins2.index, key=natural_key):
         grp = grp_of.get(gene, gene)
         ins = ins2.loc[gene, "Sequence"].upper()
         trbc_r, trav_l = fr2.loc[gene, "trbc_right_frag"].upper(), fr2.loc[gene, "trav_left_frag"].upper()
         h = ins.index(trbc_r)
         assert ins[h + len(trbc_r):].startswith(p2a) and ins[h + len(trbc_r) + len(p2a):].startswith(trav_l)
         head, tail = ins[:h], ins[h + len(trbc_r) + len(p2a) + len(trav_l):]
-        name = f"pTCRAFT-S2-{grp}"
         seq = skelC + ins
-        if name not in made:
+        if grp not in made:
+            name = next_name()
             parts = [("pool flank (cloning sites)", head), ("TRBC1 from OH to end", trbc_r), ("GSG-P2A", p2a),
                      ("TRAV leader->OH", trav_l), ("pool flank (cloning sites)", tail)]
             pos, feats = len(skelC), [feat(0, len(skelC), "Cam+ori backbone")]
             for lab, p in parts:
                 feats.append(feat(pos, pos + len(p), f"{grp}: {lab}"))
                 pos += len(p)
-            members_txt = ",".join(members.get(grp, [gene]))
-            SeqIO.write(record(name, f"pTCRAFT_S2_{len(made)+1:03d}", f"TCRAFT step-2 donor {grp} (set {oh2.loc[gene,'set']}; genes: {members_txt}); CamR", seq, feats),
-                        VEC / "gb" / f"{name}.gb", "genbank")
-            made[name] = seq
+            members_txt = ", ".join(sorted(members.get(grp, [gene]), key=natural_key))
+            pool = oh2.loc[gene, "set"]
+            desc = (f"Step-2 TRBC1-P2A-TRAV donor for {members_txt} (pool {pool}, {'BsmBI' if pool == 'A' else 'BsaI'} step) | CamR + pUC ori backbone | "
+                    f"outer flanks with BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang {oh2.loc[gene,'TRBC']} to end | GSG-P2A | "
+                    f"{grp} leader to internal overhang {oh2.loc[gene,'TRAV']}")
+            SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")
+            made[grp] = name
+            order.append({"Client Name": name, "Description": desc, "Type": "circular", "Sequence": seq,
+                          "Length (bp)": len(seq), "Step": 2, "Genes": members_txt})
             qc.append(dict(plasmid=name, step=2, length=len(seq), **audit(seq)))
-        rows2.append(dict(TRAV=gene, plasmid=name, Sequence=seq))
+        rows2.append(dict(TRAV=gene, plasmid=made[grp], Sequence=seq))
     pd.DataFrame(rows2).to_csv(VEC / "Step2_TRAV_plasmids.csv", index=False)
 
     # ------------------------------------------------------------------ Step 3: pMSCV destination
@@ -179,15 +203,23 @@ def main():
     a = audit(dest)
     assert a["SapI"] == 2, a
     assert len(re.findall("ATG.GAAGAGC", dest)) == 1 and len(re.findall("GCTCTTC.TGA", dest)) == 1
-    write_fa(VEC / "pMSCV_destination_SapI.fa", "pMSCV_destination_SapI (SapI-flanked GFP dropout; ori SapI removed)", dest)
+    dname = next_name()
+    write_fa(VEC / "pMSCV_destination_SapI.fa", f"{dname} pMSCV_destination_SapI (SapI-flanked GFP dropout; ori SapI removed)", dest)
     i0 = atg
     dfeats = [feat(i0, i0 + 3, "ATG / SapI overhang"), feat(i0 + 4, i0 + 11, "SapI site (rev)"),
               feat(i0 + 11, i0 + 11 + len(drop), "GFP dropout (J23119-RBS-GFP)"),
               feat(i0 + 11 + len(drop), i0 + 18 + len(drop), "SapI site (fwd)"),
               feat(i0 + 19 + len(drop), i0 + 22 + len(drop), "TGA / SapI overhang")]
-    SeqIO.write(record("pMSCV-destination-SapI", "pMSCV_dest_SapI", "pMSCV_TCR base with SapI GFP dropout; AmpR", dest, dfeats),
-                VEC / "pMSCV_destination_SapI.gb", "genbank")
-    qc.append(dict(plasmid="pMSCV_destination_SapI", step=3, length=len(dest), **a))
+    ddesc = ("Step-3 pMSCV retroviral destination vector | AmpR + pUC ori (origin SapI site removed) | derived from the supplied pMSCV_TCR base vector | "
+             "Kozak GCCGCCACC | SapI (ATG/TGA overhang) J23119-RBS-GFP dropout replacing the TCR ORF | EMCV IRES - truncated human CD8a marker")
+    drec = record(dname, dname, ddesc, dest, dfeats)
+    SeqIO.write(drec, VEC / "pMSCV_destination_SapI.gb", "genbank")
+    SeqIO.write(drec, VEC / "gb" / f"{dname}.gb", "genbank")
+    order.append({"Client Name": dname, "Description": ddesc, "Type": "circular", "Sequence": dest,
+                  "Length (bp)": len(dest), "Step": 3, "Genes": "pMSCV destination"})
+    qc.append(dict(plasmid=dname, step=3, length=len(dest), **a))
+    pd.DataFrame(order).to_csv(VEC / "plasmid_order_list.csv", index=False)
+    print(f"order list: {len(order)} plasmids, {order[0]['Client Name']} ({order[0]['Genes']}) ... {order[-1]['Client Name']} ({order[-1]['Genes']})")
 
     q = pd.DataFrame(qc)
     q.to_csv(VEC / "vector_QC.csv", index=False)

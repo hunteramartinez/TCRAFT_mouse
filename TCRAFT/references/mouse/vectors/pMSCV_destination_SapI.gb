@@ -1,7 +1,10 @@
-LOCUS       pMSCV_dest_SapI         6330 bp    DNA     circular UNK 01-JAN-1980
-DEFINITION  pMSCV_TCR base with SapI GFP dropout; AmpR.
-ACCESSION   pMSCV-destination-SapI
-VERSION     pMSCV-destination-SapI
+LOCUS       pKL0123                 6330 bp    DNA     circular UNK 01-JAN-1980
+DEFINITION  Step-3 pMSCV retroviral destination vector | AmpR + pUC ori (origin
+            SapI site removed) | derived from the supplied pMSCV_TCR base vector
+            | Kozak GCCGCCACC | SapI (ATG/TGA overhang) J23119-RBS-GFP dropout
+            replacing the TCR ORF | EMCV IRES - truncated human CD8a marker.
+ACCESSION   pKL0123
+VERSION     pKL0123
 KEYWORDS    .
 SOURCE      .
   ORGANISM  .
