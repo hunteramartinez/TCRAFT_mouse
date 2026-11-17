@@ -63,6 +63,15 @@ def natural_key(x):
     return [int(t) if t.isdigit() else t for t in re.findall(r"\d+|\D+", x)]
 
 
+def site_order(seq, enzymes):
+    """Names of the given enzyme sites in 5'->3' order along seq (either strand)."""
+    hits = []
+    for n in enzymes:
+        for pat in {SITES[n], rc(SITES[n])}:
+            hits += [(m.start(), n) for m in re.finditer("(?=%s)" % pat, seq.upper())]
+    return "-".join(n for _, n in sorted(hits))
+
+
 def read_fa(p):
     return "".join(l.strip() for l in open(p) if not l.startswith(">")).upper()
 
@@ -142,12 +151,14 @@ def main():
             feats.append(feat(pos, pos + len(p), f"{gene}: {lab}"))
             pos += len(p)
         name = next_name()
+        cmap = (f"SapI-[ATG]{gene}[{oh1.loc[gene,'TRBV']}]-{site_order(CASSETTE, ['BbsI','BsmBI','BsaI','EcoRV'])}-"
+                f"[{oh1.loc[gene,'TRAC']}]TRAC-[TGA]SapI")
         desc = (f"Step-1 TRBV-TRAC vector for {gene} | KanR + pUC ori backbone (from pKL0015) | SapI step-3 flanks (ATG/TGA overhangs) | "
                 f"{gene} leader to Cys104 with internal overhang {oh1.loc[gene,'TRBV']} | BbsI stuffer with BsmBI/BsaI/EcoRV remnant-kill sites | "
                 f"mouse TRAC Cys (T48C, no LVL) from overhang {oh1.loc[gene,'TRAC']} to TGA stop")
         SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")
-        rows1.append(dict(TRBV=gene, plasmid=name, Sequence=seq))
-        order.append({"Client Name": name, "Description": desc, "Type": "circular", "Sequence": seq,
+        rows1.append({"TRBV": gene, "plasmid": name, "Construct map": cmap, "Sequence": seq})
+        order.append({"Client Name": name, "Description": desc, "Construct map": cmap, "Type": "circular", "Sequence": seq,
                       "Length (bp)": len(seq), "Step": 1, "Genes": gene})
         qc.append(dict(plasmid=name, step=1, length=len(seq), **audit(seq)))
     pd.DataFrame(rows1).to_csv(VEC / "Step1_TRBV_plasmids.csv", index=False)
@@ -158,7 +169,7 @@ def main():
     oh2 = pd.read_csv(REF / "TRBC_TRAV_OHset.csv").set_index("TRAV_name")
     p2a = (REF / "P2A.txt").read_text().strip().upper()
     grp_of = {g: grp for grp, gl in members.items() for g in gl}
-    rows2, made = [], {}
+    rows2, made, maps = [], {}, {}
     for gene in sorted(ins2.index, key=natural_key):
         grp = grp_of.get(gene, gene)
         ins = ins2.loc[gene, "Sequence"].upper()
@@ -177,15 +188,19 @@ def main():
                 pos += len(p)
             members_txt = ", ".join(sorted(members.get(grp, [gene]), key=natural_key))
             pool = oh2.loc[gene, "set"]
+            genes_slash = "/".join(sorted(members.get(grp, [gene]), key=natural_key))
+            cmap = (f"{site_order(head, ['XhoI','NotI','BsaI','BsmBI'])}-[{oh2.loc[gene,'TRBC']}]TRBC1-P2A-{genes_slash}[{oh2.loc[gene,'TRAV']}]-"
+                    f"{site_order(tail, ['XhoI','NotI','BsaI','BsmBI'])}")
+            maps[grp] = cmap
             desc = (f"Step-2 TRBC1-P2A-TRAV donor for {members_txt} (pool {pool}, {'BsmBI' if pool == 'A' else 'BsaI'} step) | CamR (cat) + pUC ori backbone (from pKL0010) | "
                     f"outer flanks with BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang {oh2.loc[gene,'TRBC']} to end | GSG-P2A | "
                     f"{grp} leader to internal overhang {oh2.loc[gene,'TRAV']}")
             SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")
             made[grp] = name
-            order.append({"Client Name": name, "Description": desc, "Type": "circular", "Sequence": seq,
+            order.append({"Client Name": name, "Description": desc, "Construct map": cmap, "Type": "circular", "Sequence": seq,
                           "Length (bp)": len(seq), "Step": 2, "Genes": members_txt})
             qc.append(dict(plasmid=name, step=2, length=len(seq), **audit(seq)))
-        rows2.append(dict(TRAV=gene, plasmid=made[grp], Sequence=seq))
+        rows2.append({"TRAV": gene, "plasmid": made[grp], "Construct map": maps[grp], "Sequence": seq})
     pd.DataFrame(rows2).to_csv(VEC / "Step2_TRAV_plasmids.csv", index=False)
 
     # ------------------------------------------------------------------ Step 3: pMSCV destination
@@ -216,7 +231,8 @@ def main():
     drec = record(dname, dname, ddesc, dest, dfeats)
     SeqIO.write(drec, VEC / "pMSCV_destination_SapI.gb", "genbank")
     SeqIO.write(drec, VEC / "gb" / f"{dname}.gb", "genbank")
-    order.append({"Client Name": dname, "Description": ddesc, "Type": "circular", "Sequence": dest,
+    dmap = "Kozak(GCCGCCACC)-[ATG]SapI-J23119-RBS-GFP-SapI[TGA]-EMCV_IRES-CD8a_marker"
+    order.append({"Client Name": dname, "Description": ddesc, "Construct map": dmap, "Type": "circular", "Sequence": dest,
                   "Length (bp)": len(dest), "Step": 3, "Genes": "pMSCV destination"})
     qc.append(dict(plasmid=dname, step=3, length=len(dest), **a))
     pd.DataFrame(order).to_csv(VEC / "plasmid_order_list.csv", index=False)
