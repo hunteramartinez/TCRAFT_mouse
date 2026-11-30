@@ -9,8 +9,7 @@ Build the complete plasmid sequences for the mouse TCRAFT cloning vectors (to be
      and the SapI site in the pUC origin removed by a single point change (as Gaglione et al. did).
 
 Skeletons: Kan+ori = nt 3442-end of pKL0015 (the ClutchBio KanR plasmid); Cam+ori = the cat + pUC-ori block of pKL0010
-(the ClutchBio CamR plasmid, after its BsaI-flanked Type 7 insert) with its single EcoRV site (5 nt after the cat stop)
-mutated GATATC->GATTTC.
+(the ClutchBio CamR plasmid, after its BsaI-flanked Type 7 insert), kept native (it has one EcoRV site).
 Inputs: references/mouse/{TRBV,TRAV}_vector_inserts.csv, *_OH_frags.csv, TRAC_nt_conserved.txt, vectors/source/*.fa
 Outputs: references/mouse/vectors/{Step1_TRBV_plasmids,Step2_TRAV_plasmids}.csv, skeleton_*.fa,
          pMSCV_destination_SapI.{fa,gb}, vector_QC.csv, gb/*.gb
@@ -108,8 +107,9 @@ def main():
     # ------------------------------------------------------------------ skeletons
     skelK = plat[plat.index("CCGAACGGTTATCCACAGAATCAG"):]
     skelC = cam[cam.index("GAGACCGACC") + 10:]
+    # native Cam backbone (one EcoRV site, outside the transferred cassette and not used by any TCRAFT step); keeping it native
+    # means a PCR from pKL0010 reproduces the backbone exactly and matches the ClutchBio route
     assert skelC.count("GATATC") == 1
-    skelC = skelC.replace("GATATC", "GATTTC")
 
     def orf_aa(s):
         best = ""
@@ -125,9 +125,10 @@ def main():
     kan_len = (len(orf_aa(skelK))) * 3
     for nm, sk in (("skeleton_KanR_ori", skelK), ("skeleton_CamR_ori", skelC)):
         a = audit(sk)
-        assert not any(a.values()), f"{nm} has sites: {a}"
-        write_fa(VEC / f"{nm}.fa", nm + (" (pKL0015 nt 3442-5205)" if "Kan" in nm else " (cat + pUC ori from pKL0010; EcoRV site removed)"), sk)
-        print(f"{nm}: {len(sk)} bp, site-free for {list(SITES)}")
+        allowed = {"EcoRV"} if "Cam" in nm else set()  # the native Cam backbone has one EcoRV site (harmless: not used by TCRAFT)
+        assert not any(v for k, v in a.items() if k not in allowed), f"{nm} has sites: {a}"
+        write_fa(VEC / f"{nm}.fa", nm + (" (pKL0015 nt 3442-5205)" if "Kan" in nm else " (cat + pUC ori from pKL0010, native)"), sk)
+        print(f"{nm}: {len(sk)} bp, site-free for {[k for k in SITES if k not in allowed]}" + (f" (native {sorted(allowed)} site kept)" if allowed else ""))
 
     # ------------------------------------------------------------------ Step 1: TRBV-TRAC (KanR)
     ins1 = pd.read_csv(REF / "TRBV_vector_inserts.csv").set_index("TRBV")

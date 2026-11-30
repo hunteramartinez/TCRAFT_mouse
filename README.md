@@ -16,12 +16,14 @@ assembly of those oligos to check that every TCR assembles into exactly the inte
 ## The mouse cassette
 
 ```
-TRBV ─ CDR3β ─ TRBJ ─ TRBC1(Cys) ─ GSG-P2A ─ TRAV ─ CDR3α ─ TRAJ(+J/C residue) ─ TRAC(Cys) ─ stop
+TRBV ─ CDR3β ─ TRBJ ─ TRBC1(Cys) ─ RAKR ─ GSG-P2A ─ TRAV ─ CDR3α ─ TRAJ(+J/C residue) ─ TRAC(Cys) ─ stop
 ```
 
-- **Order:** β – P2A – α. The P2A includes the N-terminal GSG linker (`GSGATNFSLLKQAGDVEENPGP`).
-- **Constants:** Cys-engineered mouse TRBC1 (S57C) and TRAC (T48C) for preferential α/β pairing. The LVL
-  transmembrane mutation is **not** applied. All TCRs use TRBC1.
+- **Order:** β – P2A – α. The linker between TRBC1 (`…VKRKNS`) and TRAV is **`RAKR` (furin site) + `GSG-P2A`**
+  (`RAKRGSGATNFSLLKQAGDVEENPGP`), copied from the supplied pMSCV TCR vector (`references/mouse/RAKR_GSG_P2A.txt`). The human
+  TCRAFT linker has no furin site, because human TRBC ends in `…KRKDSRG`; mouse TRBC1 ends at `…KRKNS`, so the site is added.
+- **Constants:** Cys-engineered mouse TRBC1 (S57C, `GVSTDP`→`GVCTDP`) and TRAC (T48C, `DKTVLD`→`DKCVLD`) for preferential α/β pairing; positions count
+  the J/C split-codon residue as 1. The LVL transmembrane mutation is **not** applied (native TM tails). All TCRs use TRBC1.
 - **Oligo layout** (identical to human): `fwd primer | BbsI | TRBV-right | CDR3β-J | TRBC-left | BsmBI-or-BsaI middle
   site | TRAV-right | CDR3α-J | TRAC-left | BbsI | rev primer`.
 - **Three Golden Gate steps:** (1) the oligo is ligated into TRBV–TRAC vectors with BbsI; (2) a TRBC1-P2A-TRAV insert is
@@ -118,6 +120,31 @@ sites in the cassette and (c) no SapI site left in the final plasmid. Outputs
 > Note: the protein check uses the same reference tables as generation, so it tests the assembly mechanics, not
 > the biology of the tables themselves. The tables were additionally checked against the source data (below).
 
+## Designing a single clone (ClutchBio route and our own routes)
+
+`TCRAFT/scripts/design_clone.py` designs one TCR for any of three routes. It generates one CDR3 oligo (seeded; or reuse an
+existing one with `--oligo-csv`), shares it across the routes, and checks each route in silico.
+
+```bash
+uv run python TCRAFT/scripts/design_clone.py --clone-id 9686 --clonotypes input_data/HAM-07-007-012/<clonotypes>.csv \
+    --route all --outdir output/clone_9686
+# or give the TCR explicitly: --trbv TRBV19 --trav TRAV9-1 --trbj TRBJ2-1 --traj TRAJ40 --cdr3b CASSTGGYAEQFF --cdr3a CAVSANTGNYKYVF
+```
+
+| `--route` | What it writes (under `--outdir`) | Use |
+|---|---|---|
+| `clutchbio` | `clutchbio/clone_<id>_clutchbio_inputs.csv` (Level-0 parts + Level 1/2/3 assemblies, same format as `docs/TCRAFT example Genie inputs - 20261117 inputs.csv`) and `clone_<id>_expected_products.fa` | ClutchBio builds the parts and assemblies (BbsI → BsmBI/BsaI → SapI). Parts have no enzyme sites or overhangs in the sequence; the overhangs are in the 5'/3' OH columns. Uses ClutchBio's GFP-PheS destination (`vectors/source/pMSCV_SapI_GFP-PheS_destination_ClutchBio.fa`). |
+| `vector` | `vector_plan/clone_<id>_vector_plan_order_list.csv` (the Step-1 KanR and Step-2 CamR plasmids for this TCR, the pMSCV destination, the oligo and the two oligo-PCR primers), Gibson designs for both plasmids (`gibson_pKL*/`: gene fragment with homology arms + backbone primers) and SnapGene maps (`snapgene/`: inputs and expected Step-1/2/3 products) | our own vector plan: hierarchical Golden Gate on cloning vectors that we hold |
+| `fragments` | `fragments/clone_<id>_fragments_to_order.csv` + SnapGene maps | no cloning vectors: oligo, Step-1 fragment, Step-2 fragment and the destination only |
+
+- The ClutchBio route reproduces the ClutchBio example exactly for the CDR3 oligo, TRBV-vector and destination parts; the
+  TRAV donor part differs only by the `RAKR` block. The TRBV vector part is built the way the example is: TRAC remainder +
+  SapI, a 6-nt pad, the native Cam backbone with 2 nt trimmed from each end, a 6-nt pad, then SapI + TRBV.
+- Every route finishes with an in-silico check of the final protein (both CDR3s, `RAKR-GSG-P2A` junction, Cys constants,
+  no LVL, no SapI left). The `fragments` route also checks real-enzyme sticky ends at every step.
+- The oligo must be **PCR-amplified to double-stranded DNA** (primers `ACGCCAGATCCG` / `ACGGTCTGAGTCG`, from the oligo's
+  flanks) before Step 1, because BbsI only cuts double-stranded DNA.
+
 ## Reference tables (`TCRAFT/references/mouse/`)
 
 The pipeline reads only this folder. The human tables in `TCRAFT/references/` are kept for provenance and are not used.
@@ -125,20 +152,22 @@ The files below mirror the human files one-to-one (same schemas):
 
 `TRBV_TRAC_OHset.csv`, `TRBC_TRAV_OHset.csv` (overhang pairs + pool), `TRBV_TRAC_OH_frags.csv`,
 `TRBC_TRAV_OH_frags.csv` (oligo-side/vector-side fragments), `TRBV_vector_inserts.csv`, `TRAV_vector_inserts.csv`
-(gene blocks), `TRJ_seqs.csv`, `TRAC_protein.txt`, `TRBC1_protein.txt`, `TRAC_nt_conserved.txt`, `P2A.txt`,
+(gene blocks), `TRJ_seqs.csv`, `TRAC_protein.txt`, `TRBC1_protein.txt`, `TRAC_nt_conserved.txt`, `RAKR_GSG_P2A.txt`,
 `Oligo_Components.json`, `mouse_codon_usage.json`; plus the mouse-specific `V_reference_aa.csv`,
 `mouse_V_consensus.csv`, `mouse_J_from_data.csv`, `overhang_sets.json` and `mouse_constants_cys_nt.fa`.
-(`cellranger_genes*`, `imgt_genes_*`, `mm_*_HDR_sequences.fa`, `mouse_J_FR4.csv` and `tcr_antibodies/` are inputs or
-leftovers from the HDR work and are not read by the pipeline.)
+(`imgt_genes_*` and `mouse_J_FR4.csv` are inputs to the build scripts. `cellranger_genes*`, `mm_*_HDR_sequences.fa`,
+`tcr_antibodies/`, the zip files and the human tables in `TCRAFT/references/` are leftovers from the HDR work / human
+provenance and are not read by the pipeline. `P2A.txt` is the original human GSG-P2A, superseded by `RAKR_GSG_P2A.txt`.)
 
 ## Cloning vectors (`TCRAFT/references/mouse/vectors/`)
 
-Complete plasmid sequences, intended to be synthesized directly (no platform part workflow needed):
+Complete plasmid sequences for **our own vector plan** (whole-plasmid synthesis, or Gibson from the two backbone blocks; see
+`design_clone.py --route vector`). ClutchBio's part-based route is described under *Designing a single clone*:
 
 | Step | Plasmids | Backbone / marker | Insert |
 |---|---|---|---|
 | 1 | `Step1_TRBV_plasmids.csv` (22) | Kan + pUC ori (1,763 bp from the ClutchBio plasmid **pKL0015**) | `GCTCTTC·a·ATG-TRBV…OH` – BbsI stuffer – `OH…TRAC…TGA·a·GAAGAGC` |
-| 2 | `Step2_TRAV_plasmids.csv` (85 unique, 89 gene rows) | Cam + pUC ori (1,642 bp: cat + ori from the ClutchBio plasmid **pKL0010**; EcoRV site removed) | pool-specific flank – `OH…TRBC1-P2A-TRAV…OH` – flank |
+| 2 | `Step2_TRAV_plasmids.csv` (85 unique, 89 gene rows) | Cam + pUC ori (1,642 bp: cat + ori from the ClutchBio plasmid **pKL0010**, kept native, so it retains one harmless EcoRV site) | pool-specific flank – `OH…TRBC1-RAKR-GSG-P2A-TRAV…OH` – flank |
 | 3 | `pMSCV_destination_SapI.fa/.gb` | pMSCV (AmpR) | `…GCCGCCACC·ATG·a·GAAGAGC`–[J23119-RBS-GFP dropout]–`GCTCTTC·a·TGA·GGAATT…` |
 
 - **Plasmid names** (matching the ClutchBio naming) run `pKL0016`–`pKL0123`: Step 1 = pKL0016–pKL0037 (TRBV1 is pKL0016),
@@ -184,20 +213,29 @@ Full run on all **164,646** paired clones of HAM-07-007-012 (97% singletons; eve
 - **Validate (simulated assembly, all three steps on the real cloning plasmids):** 164,646 / 164,646 assembled through
   Step 1 (BbsI, Kan vectors), Step 2 (90,379 via BsmBI pool A, 74,267 via BsaI pool B, Cam donors) and Step 3 (SapI into
   the pMSCV destination) to the intended protein, with no stray restriction sites and no SapI left in the final plasmid;
-  0 failures. Final pMSCV-TCR plasmids average 7,326 bp. (Run time 223 s.)
+  0 failures. Final pMSCV-TCR plasmids average 7,338 bp. (Run time 232 s; re-run after adding the RAKR linker and
+  switching the Cam backbone to its native sequence.)
 - **Independent check against the source data:** the translated V+CDR3+J of each assembled TCR was compared with that
   clone's own `sequence_aa` in the input file (164,086 unique TCRs): identical for **99.69% of β chains and 98.31% of
   α chains**. The differences are mostly single residues where a clone deviates from its gene's consensus. This
-  check is what exposed the J-gene-specific TRAJ/TRAC residue and two wrong J-table rows during development.
+  check is what exposed the J-gene-specific TRAJ/TRAC residue and two wrong J-table rows during development. (It was run
+  before the RAKR linker was added; it compares V+CDR3+J only, which the linker does not change, and was not repeated.)
 
 **No wet-lab validation yet.**
 
 ## Known placeholders and limitations
 
 - The Step-2 **pool flanks** (XhoI/NotI ends, BsaI/BsmBI sites, `TAAT`/`AAAC`/`GTCA`/`GGGT`) and the Step-1 **BbsI stuffer
-  cassette** are still copied unchanged from the human design (they are inside the new cloning plasmids). The plasmids
-  themselves are untested; the GFP-dropout promoter/RBS and the origin SapI point mutation need experimental confirmation.
+  cassette** are still copied unchanged from the human design (they are inside our own vector-plan plasmids; the ClutchBio
+  route does not use them). The plasmids themselves are untested; the GFP-dropout promoter/RBS (our destination) and the
+  origin SapI point mutation need experimental confirmation.
+- **ClutchBio route:** the TRBV vector part trims 2 nt from each end of the Cam backbone, as in ClutchBio's example; this is
+  reproduced, not independently justified. The Step-1/Step-2 oligo and fragments are PCR/assembly products we have not
+  yet built at the bench; clone 9686 is the first test.
+- The `RAKR` furin site is included to match the supplied pMSCV TCR vector; Gaglione *et al.* did not use one (their human TRBC
+  tail differs), and it is not required for expression, so it can be removed by editing `RAKR_GSG_P2A.txt` and rebuilding.
 - Only genes seen in the source clonotype table are supported (10 further J genes in IMGT have no data and are omitted).
+- Step-2 pool B (BsaI) designs were tested in silico only on one extra clone (clone 15276, TRAV14-3).
 - Overhang fidelity numbers are model predictions.
 
 ## Version
