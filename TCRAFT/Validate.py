@@ -56,7 +56,7 @@ with open(ref_dir.joinpath('TRAC_nt_conserved.txt'), 'r') as infile:
     trac_nt_conserved = infile.read().strip()
 with open(ref_dir.joinpath('TRBC1_protein.txt'), 'r') as infile:
     trbc2_protein = infile.read().strip()  # name kept from the human code; this is the Cys-engineered mouse TRBC1
-with open(ref_dir.joinpath('P2A.txt'), 'r') as infile:
+with open(ref_dir.joinpath('RAKR_GSG_P2A.txt'), 'r') as infile:
     p2a_protein = infile.read().strip()
     p2a_protein = str(Seq(p2a_protein).translate())
 

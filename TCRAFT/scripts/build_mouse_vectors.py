@@ -167,7 +167,7 @@ def main():
     ins2 = pd.read_csv(REF / "TRAV_vector_inserts.csv").set_index("TRAV")
     fr2 = pd.read_csv(REF / "TRBC_TRAV_OH_frags.csv").set_index("trav")
     oh2 = pd.read_csv(REF / "TRBC_TRAV_OHset.csv").set_index("TRAV_name")
-    p2a = (REF / "P2A.txt").read_text().strip().upper()
+    p2a = (REF / "RAKR_GSG_P2A.txt").read_text().strip().upper()
     grp_of = {g: grp for grp, gl in members.items() for g in gl}
     rows2, made, maps = [], {}, {}
     for gene in sorted(ins2.index, key=natural_key):
@@ -180,7 +180,7 @@ def main():
         seq = skelC + ins
         if grp not in made:
             name = next_name()
-            parts = [("pool flank (cloning sites)", head), ("TRBC1 from OH to end", trbc_r), ("GSG-P2A", p2a),
+            parts = [("pool flank (cloning sites)", head), ("TRBC1 from OH to end", trbc_r), ("RAKR-GSG-P2A", p2a),
                      ("TRAV leader->OH", trav_l), ("pool flank (cloning sites)", tail)]
             pos, feats = len(skelC), [feat(0, len(skelC), "Cam+ori backbone (pKL0010)")]
             for lab, p in parts:
@@ -189,11 +189,11 @@ def main():
             members_txt = ", ".join(sorted(members.get(grp, [gene]), key=natural_key))
             pool = oh2.loc[gene, "set"]
             genes_slash = "/".join(sorted(members.get(grp, [gene]), key=natural_key))
-            cmap = (f"{site_order(head, ['XhoI','NotI','BsaI','BsmBI'])}-[{oh2.loc[gene,'TRBC']}]TRBC1-P2A-{genes_slash}[{oh2.loc[gene,'TRAV']}]-"
+            cmap = (f"{site_order(head, ['XhoI','NotI','BsaI','BsmBI'])}-[{oh2.loc[gene,'TRBC']}]TRBC1-RAKR-GSG-P2A-{genes_slash}[{oh2.loc[gene,'TRAV']}]-"
                     f"{site_order(tail, ['XhoI','NotI','BsaI','BsmBI'])}")
             maps[grp] = cmap
             desc = (f"Step-2 TRBC1-P2A-TRAV donor for {members_txt} (pool {pool}, {'BsmBI' if pool == 'A' else 'BsaI'} step) | CamR (cat) + pUC ori backbone (from pKL0010) | "
-                    f"outer flanks with BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang {oh2.loc[gene,'TRBC']} to end | GSG-P2A | "
+                    f"outer flanks with BsmBI + BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang {oh2.loc[gene,'TRBC']} to end | RAKR-GSG-P2A | "
                     f"{grp} leader to internal overhang {oh2.loc[gene,'TRAV']}")
             SeqIO.write(record(name, name, desc, seq, feats), VEC / "gb" / f"{name}.gb", "genbank")
             made[grp] = name

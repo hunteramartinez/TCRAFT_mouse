@@ -81,8 +81,8 @@ def main():
     # TRAC starts at I-Q-N (first codon = J/C split-codon residue, carried by the TRAJ sequence)
     trac = fasta_seq(MREF / "mouse_constants_cys_nt.fa", "TRAC_Cys")[3:]
     trbc = fasta_seq(MREF / "mouse_constants_cys_nt.fa", "TRBC1_Cys")
-    p2a = open(REF / "P2A.txt").read().strip()
-    assert str(Seq(p2a).translate()).startswith("GSG"), "P2A must start with the GSG linker"
+    p2a = open(MREF / "RAKR_GSG_P2A.txt").read().strip()  # furin site + GSG-P2A, taken from the supplied pMSCV TCR vector
+    assert str(Seq(p2a).translate()) == "RAKRGSGATNFSLLKQAGDVEENPGP", "linker must be RAKR-GSG-P2A"
 
     # ------------------------------------------------------------------ TRBV / TRAC
     ohset_b, frags_b, ins_b = [], [], []
@@ -149,7 +149,6 @@ def main():
         df.to_csv(MREF / name, index=False)
         print(f"{name:28s} {len(df):3d} rows")
     shutil.copy(REF / "Oligo_Components.json", MREF / "Oligo_Components.json")
-    shutil.copy(REF / "P2A.txt", MREF / "P2A.txt")
 
     # constant-region references used by Validate.py (human equivalents: TRAC_protein.txt,
     # TRBC2_protein.txt, TRAC_nt_conserved.txt). nt_conserved = TRAC downstream of the 30-nt

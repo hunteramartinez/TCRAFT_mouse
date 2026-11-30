@@ -1,8 +1,8 @@
-LOCUS       pKL0047                 2590 bp    DNA     circular UNK 01-JAN-1980
+LOCUS       pKL0047                 2602 bp    DNA     circular UNK 01-JAN-1980
 DEFINITION  Step-2 TRBC1-P2A-TRAV donor for TRAV4N-3 (pool A, BsmBI step) | CamR
             (cat) + pUC ori backbone (from pKL0010) | outer flanks with BsmBI +
             BsaI sites and XhoI/NotI | mouse TRBC1 Cys (S57C) from overhang TCTA
-            to end | GSG-P2A | TRAV4N-3 leader to internal overhang GGAC.
+            to end | RAKR-GSG-P2A | TRAV4N-3 leader to internal overhang GGAC.
 ACCESSION   pKL0047
 VERSION     pKL0047
 KEYWORDS    .
@@ -16,11 +16,11 @@ FEATURES             Location/Qualifiers
                      /label="TRAV4N-3: pool flank (cloning sites)"
      misc_feature    1667..2180
                      /label="TRAV4N-3: TRBC1 from OH to end"
-     misc_feature    2181..2246
-                     /label="TRAV4N-3: GSG-P2A"
-     misc_feature    2247..2557
+     misc_feature    2181..2258
+                     /label="TRAV4N-3: RAKR-GSG-P2A"
+     misc_feature    2259..2569
                      /label="TRAV4N-3: TRAV leader->OH"
-     misc_feature    2558..2590
+     misc_feature    2570..2602
                      /label="TRAV4N-3: pool flank (cloning sites)"
 ORIGIN
         1 tcaccaataa aaaacgcccg gcggcaaccg agcgttctga acaaatccag atggagttct
@@ -59,12 +59,12 @@ ORIGIN
      1981 agggctcacc caaacctgtc acacagaaca tcagtgcaga ggcctggggc cgagcagact
      2041 gtgggattac ctcagcatcc tatcaacaag gggtcttgtc tgccaccatc ctctatgaga
      2101 tcctgctagg gaaagccacc ctgtatgctg tgcttgtcag tacactggtg gtgatggcta
-     2161 tggtcaaaag aaagaactca ggaagtggag caaccaattt ctccttgctg aagcaggccg
-     2221 gtgacgttga ggaaaaccca ggaccaatgg agaggaacct gggcgccgtg ctgggcatcc
-     2281 tgtgggtgca gatctgctgg gtgagcggcg acaaggtgaa gcagagcccc agcgccctga
-     2341 gcctgcagga gggcaccaac agcgccctga ggtgcaactt cagcatcgcc gccaccaccg
-     2401 tgcagtggtt cctgcagaac cccaggggca gcctgatgaa cctgttctac ctggtgcccg
-     2461 gcaccaagga gaacggcagg ctgaaaagcg ccttcgacag caaggagagc tacagcaccc
-     2521 tgcacatcag ggacgcccag ctggaggaca gcgggacgga gacgcggtct caaaacctcg
-     2581 aggcggccgc
+     2161 tggtcaaaag aaagaactca agggccaaga ggggcagcgg cgccaccaac ttcagcctgc
+     2221 tgaagcaggc cggcgacgtg gaggagaacc ccggccccat ggagaggaac ctgggcgccg
+     2281 tgctgggcat cctgtgggtg cagatctgct gggtgagcgg cgacaaggtg aagcagagcc
+     2341 ccagcgccct gagcctgcag gagggcacca acagcgccct gaggtgcaac ttcagcatcg
+     2401 ccgccaccac cgtgcagtgg ttcctgcaga accccagggg cagcctgatg aacctgttct
+     2461 acctggtgcc cggcaccaag gagaacggca ggctgaaaag cgccttcgac agcaaggaga
+     2521 gctacagcac cctgcacatc agggacgccc agctggagga cagcgggacg gagacgcggt
+     2581 ctcaaaacct cgaggcggcc gc
 //
