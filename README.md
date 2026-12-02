@@ -254,8 +254,15 @@ Full run on all **164,646** paired clones of HAM-07-007-012 (97% singletons; eve
     constants, where the native residues are `DK`**T**`VLD` (TRAC) and `GV`**S**`TDP` (TRBC), as checked against the sequences.
 - **LVL transmembrane mutation (not applied here):** Haga-Friedman A, Horovitz-Fried M, Cohen CJ. Incorporation of
   transmembrane hydrophobic mutations in the TCR enhance its surface expression and T cell functional avidity. *J Immunol*
-  188(11):5538-5546 (2012) (`docs/lvl_mutation_tcr_expression.pdf`). The supplied pMSCV TCR vector carries this form; our
-  constants keep the native transmembrane tails.
+  188(11):5538-5546 (2012) (`docs/lvl_mutation_tcr_expression.pdf`).
+  - **The paper's definition:** three substitutions in the TM region of a *human* TCRα chain: Ser→Leu, Gly→Val, Phe→Leu
+    (wt `LSVIGF` → `LLVIVL`, Fig. 1A). It is defined for α only; the β-chain TM mutants lost function.
+  - **Mapped to mouse TRAC:** S112L and G115V. The third (Phe→Leu, residue 116) needs no change because mouse already has
+    Leu there. This is what `IMGT_TRAC_LVL-Cys_aa.fa` and the `.gb` records contain, so our LVL reference matches the paper
+    (`build_constant_genbanks.py` asserts the mapping).
+  - **Not the paper's mutations:** the supplied pMSCV TCR vector has `NLLVIVLRILL`, which adds **M114I** (mouse M, human I).
+    That reproduces the paper's *resulting* human α-LVL TM sequence rather than its three substitutions.
+  - Our constants keep the native TM tails (LVL is not applied).
 - TCRAFT method: Gaglione *et al.* *Immunity* 2026 (`docs/gaglione_et_al.pdf`).
 
 ## Version

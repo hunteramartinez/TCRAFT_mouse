@@ -30,12 +30,20 @@ FEATURES             Location/Qualifiers
                      /note="LVL transmembrane hydrophobic mutation: Gly115->Val
                      (Haga-Friedman 2012 J Immunol 188:5538 (defined for the TCR
                      alpha chain))"
-     misc_feature    112..115
-                     /label="TM region targeted by LVL (112-115)"
-                     /note="native TM motif
-                     N110-L111-S112-V113-M114-G115-L116-R117-I118-L119-L120; LVL
-                     replaces S112 and G115 (reference file) -- the supplied
-                     pMSCV TCR vector also has M114I (NLLVIVLRILL)"
+     misc_feature    112..116
+                     /label="TM region targeted by LVL (112-116)"
+                     /note="paper's LVL = Ser->Leu, Gly->Val, Phe->Leu in the
+                     human TCR alpha TM (wt LSVIGF -> LLVIVL). Mapped to mouse
+                     TRAC: S112L, G115V, and the Phe->Leu position (116) is
+                     already Leu, so mouse LVL = S112L + G115V. Mouse M114
+                     (human I) is NOT mutated in the paper; the supplied pMSCV
+                     vector additionally has M114I (NLLVIVLRILL)"
+     misc_feature    116
+                     /label="L116 (paper's Phe->Leu position: already Leu in
+                     mouse)"
+                     /note="human F116 -> Leu in the paper's LVL; mouse already
+                     has Leu here, so no change is made (Haga-Friedman 2012 J
+                     Immunol 188:5538 (defined for the TCR alpha chain))"
 ORIGIN
         1 xiqnpepavy qlkdprsqds tlclftdfds qinvpktmes gtfitdkcvl dmkamdsksn
        61 gaiawsnqts ftcqdifket natypssdvp cdatlteksf etdmnlnfqn llvmvlrill

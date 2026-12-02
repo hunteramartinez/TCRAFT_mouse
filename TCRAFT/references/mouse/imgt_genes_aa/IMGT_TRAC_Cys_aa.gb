@@ -20,8 +20,8 @@ FEATURES             Location/Qualifiers
                      /label="T48C"
                      /note="engineered interchain disulfide: Thr48->Cys (Cohen
                      2007 Cancer Res 67:3898; Kuball 2007 Blood 109:2331)"
-     misc_feature    112..115
-                     /label="TM region targeted by LVL (112-115)"
+     misc_feature    112..116
+                     /label="TM region targeted by LVL (112-116)"
                      /note="native TM; LVL NOT applied in this version"
 ORIGIN
         1 xiqnpepavy qlkdprsqds tlclftdfds qinvpktmes gtfitdkcvl dmkamdsksn

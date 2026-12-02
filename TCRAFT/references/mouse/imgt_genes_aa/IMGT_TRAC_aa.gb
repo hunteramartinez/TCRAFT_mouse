@@ -20,12 +20,14 @@ FEATURES             Location/Qualifiers
                      /note="native Thr48; replaced in the Cys engineering
                      versions (Cohen 2007 Cancer Res 67:3898; Kuball 2007 Blood
                      109:2331)"
-     misc_feature    112..115
-                     /label="TM region targeted by LVL (112-115)"
-                     /note="native TM motif
-                     N110-L111-S112-V113-M114-G115-L116-R117-I118-L119-L120; LVL
-                     replaces S112 and G115 (reference file) -- the supplied
-                     pMSCV TCR vector also has M114I (NLLVIVLRILL)"
+     misc_feature    112..116
+                     /label="TM region targeted by LVL (112-116)"
+                     /note="paper's LVL = Ser->Leu, Gly->Val, Phe->Leu in the
+                     human TCR alpha TM (wt LSVIGF -> LLVIVL). Mapped to mouse
+                     TRAC: S112L, G115V, and the Phe->Leu position (116) is
+                     already Leu, so mouse LVL = S112L + G115V. Mouse M114
+                     (human I) is NOT mutated in the paper; the supplied pMSCV
+                     vector additionally has M114I (NLLVIVLRILL)"
      misc_feature    112
                      /label="S112 (native; target of LVL)"
                      /note="native Ser112; replaced in the LVL versions
@@ -33,14 +35,21 @@ FEATURES             Location/Qualifiers
                      alpha chain))"
      misc_feature    114
                      /label="M114 (native; target of the pMSCV-vector variant
-                     (M114I))"
+                     only (M114I); NOT mutated in the paper)"
                      /note="native Met114; replaced in the the pMSCV-vector
-                     variant (M114I) versions (supplied pMSCV vector)"
+                     variant only (M114I); NOT mutated in the paper versions
+                     (supplied pMSCV vector)"
      misc_feature    115
                      /label="G115 (native; target of LVL)"
                      /note="native Gly115; replaced in the LVL versions
                      (Haga-Friedman 2012 J Immunol 188:5538 (defined for the TCR
                      alpha chain))"
+     misc_feature    116
+                     /label="L116 (paper's Phe->Leu position: already Leu in
+                     mouse)"
+                     /note="human F116 -> Leu in the paper's LVL; mouse already
+                     has Leu here, so no change is made (Haga-Friedman 2012 J
+                     Immunol 188:5538 (defined for the TCR alpha chain))"
 ORIGIN
         1 xiqnpepavy qlkdprsqds tlclftdfds qinvpktmes gtfitdktvl dmkamdsksn
        61 gaiawsnqts ftcqdifket natypssdvp cdatlteksf etdmnlnfqn lsvmglrill
