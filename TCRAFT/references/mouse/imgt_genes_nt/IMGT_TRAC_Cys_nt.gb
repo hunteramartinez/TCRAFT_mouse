@@ -1,0 +1,46 @@
+LOCUS       IMGT_TRAC_Cys_nt         411 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRAC Cys-engineered, domesticated nucleotide sequence used by
+            this pipeline (no stop; the pipeline adds TGA after TRAC); first 30
+            nt are re-coded per V gene in the library tables.
+ACCESSION   IMGT_TRAC_Cys_nt
+VERSION     IMGT_TRAC_Cys_nt
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..411
+                     /organism="Mus musculus"
+     CDS             1..411
+                     /label="TRAC constant region (mouse TRAC*01) Cys"
+                     /codon_start=1
+                     /translation="DIQNPEPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTFIT
+                     DKCVLDMKAMDSKSNGAIAWSNQTSFTCQDIFKETNATYPSSDVPCDATLTEKSFETDM
+                     NLNFQNLSVMGLRILLLKVAGFNLLMTLRLWSS"
+     misc_feature    1
+                     /label="J/C split-codon base (first nt)"
+                     /note="first nucleotide belongs to the J exon's last base;
+                     the reference codon is GAC = D. IMGT 'n'/(G) convention; it
+                     is A/G/T/C -> N/D/Y/H depending on the TRAJ gene"
+     misc_feature    49..51
+                     /label="syn TCT>AGC (codon 17, S): removes BsaI"
+                     /note="synonymous change; the protein is unchanged"
+     misc_feature    142..144
+                     /label="T48C codon ACT>TGC"
+                     /note="Thr48->Cys: codon ACT->TGC (Cohen 2007 Cancer Res
+                     67:3898; Kuball 2007 Blood 109:2331)"
+     misc_feature    223..225
+                     /label="syn GAT>GAC (codon 75, D): removes EcoRV"
+                     /note="synonymous change; the protein is unchanged"
+     misc_feature    235..237
+                     /label="syn GAG>GAA (codon 79, E): removes BsaI"
+                     /note="synonymous change; the protein is unchanged"
+ORIGIN
+        1 gacatccaga acccagaacc tgctgtgtac cagttaaaag atcctcggag ccaggacagc
+       61 accctctgcc tgttcaccga ctttgactcc caaatcaatg tgccgaaaac catggaatct
+      121 ggaacgttca tcactgacaa atgcgtgctg gacatgaaag ctatggattc caagagcaat
+      181 ggggccattg cctggagcaa ccagacaagc ttcacctgcc aagacatctt caaagaaacc
+      241 aacgccacct accccagttc agacgttccc tgtgatgcca cgttgactga gaaaagcttt
+      301 gaaacagata tgaacctaaa ctttcaaaac ctgtcagtta tgggactccg aatcctcctg
+      361 ctgaaagtag ccggatttaa cctgctcatg acgctgaggc tgtggtccag t
+//

@@ -1,0 +1,48 @@
+LOCUS       IMGT_TRBC1_Cys_n         519 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRBC1 Cys-engineered, domesticated nucleotide sequence used by
+            this pipeline (no stop; the pipeline adds TGA after TRAC); first 30
+            nt are re-coded per V gene in the library tables.
+ACCESSION   IMGT_TRBC1_Cys_nt
+VERSION     IMGT_TRBC1_Cys_nt
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..519
+                     /organism="Mus musculus"
+     CDS             1..519
+                     /label="TRBC1 constant region (mouse TRBC1*01) Cys"
+                     /codon_start=1
+                     /translation="EDLRNVTPPKVSLFEPSKAEIANKQKATLVCLARGFFPDHVELSW
+                     WVNGKEVHSGVCTDPQAYKESNYSYCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDK
+                     WPEGSPKPVTQNISAEAWGRADCGITSASYQQGVLSATILYEILLGKATLYAVLVSTLV
+                     VMAMVKRKNS"
+     misc_feature    1
+                     /label="J/C split-codon base (first nt)"
+                     /note="first nucleotide belongs to the J exon's last base;
+                     the reference codon is GAG = E. IMGT 'n'/(G) convention"
+     misc_feature    31..33
+                     /label="syn GTC>GTG (codon 11, V): removes BsaI"
+                     /note="synonymous change; the protein is unchanged"
+     misc_feature    169..171
+                     /label="S57C codon AGC>TGC"
+                     /note="Ser57->Cys: codon AGC->TGC (Cohen 2007 Cancer Res
+                     67:3898; Kuball 2007 Blood 109:2331)"
+     misc_feature    232..234
+                     /label="syn GTC>GTG (codon 78, V): removes BsaI"
+                     /note="synonymous change; the protein is unchanged"
+     misc_feature    514..516
+                     /label="syn AAT>AAC (codon 172, N): removes EcoRI"
+                     /note="synonymous change; the protein is unchanged"
+ORIGIN
+        1 gaggatctga gaaatgtgac tccacccaag gtgtccttgt ttgagccatc aaaagcagag
+       61 attgcaaaca aacaaaaggc taccctcgtg tgcttggcca ggggcttctt ccctgaccac
+      121 gtggagctga gctggtgggt gaatggcaag gaggtccaca gtggggtctg cacggaccct
+      181 caggcctaca aggagagcaa ttatagctac tgcctgagca gccgcctgag ggtgtctgct
+      241 accttctggc acaatcctcg caaccacttc cgctgccaag tgcagttcca tgggctttca
+      301 gaggaggaca agtggccaga gggctcaccc aaacctgtca cacagaacat cagtgcagag
+      361 gcctggggcc gagcagactg tgggattacc tcagcatcct atcaacaagg ggtcttgtct
+      421 gccaccatcc tctatgagat cctgctaggg aaagccaccc tgtatgctgt gcttgtcagt
+      481 acactggtgg tgatggctat ggtcaaaaga aagaactca
+//

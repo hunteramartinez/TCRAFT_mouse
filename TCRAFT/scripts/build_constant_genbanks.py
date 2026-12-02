@@ -16,6 +16,8 @@ Every annotated residue is checked against the sequence; the script stops if a c
 
 usage: uv run python TCRAFT/scripts/build_constant_genbanks.py
 """
+import re
+import sys
 from pathlib import Path
 
 from Bio import SeqIO
@@ -23,7 +25,13 @@ from Bio.Seq import Seq
 from Bio.SeqFeature import FeatureLocation, SeqFeature
 from Bio.SeqRecord import SeqRecord
 
-D = Path(__file__).resolve().parents[1] / "references" / "mouse" / "imgt_genes_aa"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from TCRAFT.overhang_tools import SITES, rc  # noqa: E402
+
+REFM = ROOT / "TCRAFT" / "references" / "mouse"
+D = REFM / "imgt_genes_aa"
+DNT = REFM / "imgt_genes_nt"
 CITE_CYS = "Cohen 2007 Cancer Res 67:3898; Kuball 2007 Blood 109:2331"
 CITE_LVL = "Haga-Friedman 2012 J Immunol 188:5538 (defined for the TCR alpha chain)"
 # Paper definition (Haga-Friedman 2012, text: "the three LVL mutations (Ser->Leu, Gly->Val, and Phe->Leu)", human F4 TCR alpha).
@@ -132,5 +140,72 @@ def main():
         print(f"{f.name:28s} {len(r.seq):4d} aa  features: {[x.qualifiers['label'][0] for x in r.features if x.type == 'misc_feature']}")
 
 
+def nt_files():
+    """Nucleotide FASTA + annotated GenBank for native and Cys-engineered TRAC / TRBC1 (the pipeline's real constants).
+
+    Cys sequences are copied from mouse_constants_cys_nt.fa (built by build_mouse_constants.py: Cys codon + synonymous
+    removal of BsaI/BsmBI/BbsI/SapI/XbaI/EcoRI/XhoI/EcoRV/NotI sites); native from the IMGT nt FASTAs. Each synonymous
+    codon change is annotated with the site it removes; the script stops if a claim does not hold."""
+    cys_all = {r.id.split()[0]: str(r.seq).upper() for r in SeqIO.parse(REFM / "mouse_constants_cys_nt.fa", "fasta")}
+    nat_c = {r.id.split("|")[1]: str(r.seq).upper() for r in SeqIO.parse(DNT / "IMGT_TRAC_nt.fa", "fasta")}
+    nat_b = {r.id.split("|")[1]: str(r.seq).upper() for r in SeqIO.parse(DNT / "IMGT_TRBC_nt.fa", "fasta")}
+    na = "G" + nat_c["TRAC*01"][1:]                      # IMGT 'n' = the J-exon's last nt; (G)AC = Asp in the reference
+    na = na[:len(na) // 3 * 3]
+    nb = nat_b["TRBC1*01"]; nb = nb[nb.index("GAGGATCTGAGAAAT"):]; nb = nb[:len(nb) // 3 * 3]
+    specs = [("TRAC", na, cys_all["TRAC_Cys_T48C_no-stop"], 48, "T", read("IMGT_TRAC_aa.fa"), "TRAC constant region (mouse TRAC*01)", "D"),
+             ("TRBC1", nb, cys_all["TRBC1_Cys_S57C_no-stop"], 57, "S", read("IMGT_TRBC_aa.fa", "TRBC1*01"), "TRBC1 constant region (mouse TRBC1*01)", "E")]
+    sites = [(n, x) for n, x in SITES_NAMED.items()]
+    for gene, nat, cys, cpos, naa, nat_aa_ref, what, first_aa in specs:
+        assert len(nat) == len(cys) and len(nat) % 3 == 0
+        pn, pc = str(Seq(nat).translate()), str(Seq(cys).translate())
+        ref_aa = nat_aa_ref[nat_aa_ref.index("DLRNVTPP") - 1:] if gene == "TRBC1" else nat_aa_ref
+        assert pn[0] == pc[0] == first_aa and pn[1:] == ref_aa[1:] and len(pn) == len(ref_aa), f"{gene}: native nucleotide does not translate to the IMGT protein"
+        assert [(i + 1, a, b) for i, (a, b) in enumerate(zip(pn, pc)) if a != b] == [(cpos, naa, "C")], f"{gene}: protein differs from native by more than {naa}{cpos}C"
+        cod = lambda s, i: s[3 * i:3 * i + 3]
+        def hits(seq, site):
+            return [m.start() for pat in {site, rc(site)} for m in re.finditer("(?=%s)" % pat, seq)]
+        feats_nat, feats_cys = [], []
+        for name, site in sites:
+            for h in hits(nat, site):
+                feats_nat.append(feat(h + 1, h + len(site), f"{name} site (removed in the domesticated version)", f"{name} recognition site at nt {h + 1}-{h + len(site)} of the native IMGT sequence"))
+        for name, site in sites:
+            assert hits(cys, site) == [], f"{gene}: {name} site still present in the Cys sequence"
+        n_syn = 0
+        for i in range(len(nat) // 3):
+            a, b = cod(nat, i), cod(cys, i)
+            if a == b:
+                continue
+            aa, bb = str(Seq(a).translate()), str(Seq(b).translate())
+            lo, hi = 3 * i + 1, 3 * i + 3
+            if aa != bb:
+                note = f"{THREE[aa]}{i + 1}->{THREE[bb]}: codon {a}->{b} ({CITE_CYS})"
+                feats_cys.append(feat(lo, hi, f"{aa}{i + 1}C codon {a}>{b}", note))
+            else:
+                n_syn += 1
+                removed = [name for name, site in sites for h in hits(nat, site) if h < hi and h + len(site) > lo - 1]
+                assert removed, f"{gene}: synonymous change at codon {i + 1} does not remove any screened site"
+                feats_cys.append(feat(lo, hi, f"syn {a}>{b} (codon {i + 1}, {aa}): removes {'/'.join(sorted(set(removed)))}", "synonymous change; the protein is unchanged"))
+        gc = [x for x in feats_cys if "C codon" in x.qualifiers["label"][0]]
+        assert len(gc) == 1 and int(gc[0].location.start) == 3 * (cpos - 1), f"{gene}: Cys codon not at residue {cpos}"
+        tgt = [feat(3 * (cpos - 1) + 1, 3 * cpos, f"{naa}{cpos} codon {cod(nat, cpos - 1)} (native; target of Cys engineering)", f"native {THREE[naa]}{cpos}; replaced by Cys in the engineered version ({CITE_CYS})")]
+        split = feat(1, 1, "J/C split-codon base (first nt)", f"first nucleotide belongs to the J exon's last base; the reference codon is {nat[:3]} = {first_aa}. IMGT 'n'/(G) convention" + ("; it is A/G/T/C -> N/D/Y/H depending on the TRAJ gene" if gene == "TRAC" else ""))
+        for tag, seq, extra, desc in (("", nat, tgt + feats_nat, f"Mouse {gene} native IMGT nucleotide sequence (starts at the first codon after J; no stop)"),
+                                      ("Cys_", cys, feats_cys, f"Mouse {gene} Cys-engineered, domesticated nucleotide sequence used by this pipeline (no stop; the pipeline adds TGA after TRAC); first 30 nt are re-coded per V gene in the library tables")):
+            name = f"IMGT_{gene}_{tag}nt"
+            r = SeqRecord(Seq(seq), id=name, name=name[:16], description=desc, annotations={"molecule_type": "DNA", "topology": "linear", "organism": "Mus musculus"})
+            r.features = [SeqFeature(FeatureLocation(0, len(seq)), type="source", qualifiers={"organism": ["Mus musculus"]}),
+                          SeqFeature(FeatureLocation(0, len(seq)), type="CDS", qualifiers={"label": [what + (" Cys" if tag else "")], "codon_start": ["1"], "translation": [str(Seq(seq).translate())]}),
+                          split] + extra
+            SeqIO.write(r, DNT / f"{name}.gb", "genbank")
+        out = DNT / f"IMGT_{gene}_Cys_nt.fa"
+        out.write_text(f">IMGT_{gene}_Cys_nt | {what} Cys-engineered ({naa}{cpos}C), domesticated; copy of mouse_constants_cys_nt.fa | {len(cys)} nt\n{cys}\n")
+        assert "".join(l.strip() for l in open(out) if not l.startswith(">")) == cys
+        print(f"{gene}: native {len(nat)} nt -> Cys {len(cys)} nt | {naa}{cpos}C codon {cod(nat, cpos - 1)}>{cod(cys, cpos - 1)} | {n_syn} synonymous changes, each removing a screened site | {len(feats_nat)} native sites annotated")
+
+
+SITES_NAMED = {"BsaI": "GGTCTC", "BsmBI": "CGTCTC", "BbsI": "GAAGAC", "SapI": "GCTCTTC", "XbaI": "TCTAGA", "EcoRI": "GAATTC", "XhoI": "CTCGAG", "EcoRV": "GATATC", "NotI": "GCGGCCGC"}
+
+
 if __name__ == "__main__":
     main()
+    nt_files()

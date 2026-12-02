@@ -158,7 +158,12 @@ The files below mirror the human files one-to-one (same schemas):
 Annotated protein GenBank files of the constant regions (for viewing in SnapGene; not read by the pipeline) are in
 `imgt_genes_aa/*.gb`, built by `scripts/build_constant_genbanks.py`: `IMGT_TRAC_aa`, `IMGT_TRAC_Cys_aa` (T48C, the form used),
 `IMGT_TRAC_LVL-Cys_aa`, `IMGT_TRAC_LVL_aa` (LVL only; derived), `IMGT_TRBC1_aa`, `IMGT_TRBC1_Cys_aa` (S57C, the form used).
-Mutations are annotated with positions counted from the J/C split-codon residue as 1. LVL exists only for TRAC (it is a TCRα
+Mutations are annotated with positions counted from the J/C split-codon residue as 1.
+The pipeline's actual **nucleotide** constants are in `imgt_genes_nt/`: `IMGT_TRAC_Cys_nt.fa/.gb` and `IMGT_TRBC1_Cys_nt.fa/.gb`
+(identical to `mouse_constants_cys_nt.fa`, which the table builders read) plus the native `IMGT_TRAC_nt.gb` / `IMGT_TRBC1_nt.gb`
+for comparison. The Cys codons are `ACT`→`TGC` (TRAC T48C) and `AGC`→`TGC` (TRBC1 S57C); each of the three synonymous changes per
+constant is annotated with the BsaI/EcoRV/EcoRI site it removes. The first 30 nt of each constant are further re-coded per V
+gene in the library tables to carry that gene's overhang. `LVL` nucleotide versions were not built (not used). LVL exists only for TRAC (it is a TCRα
 transmembrane design). (`imgt_genes_*` and `mouse_J_FR4.csv` are inputs to the build scripts. `cellranger_genes*`, `mm_*_HDR_sequences.fa`,
 `tcr_antibodies/`, the zip files and the human tables in `TCRAFT/references/` are leftovers from the HDR work / human
 provenance and are not read by the pipeline. `P2A.txt` is the original human GSG-P2A, superseded by `RAKR_GSG_P2A.txt`.)

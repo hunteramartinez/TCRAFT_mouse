@@ -1,0 +1,49 @@
+LOCUS       IMGT_TRAC_nt             411 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRAC native IMGT nucleotide sequence (starts at the first
+            codon after J; no stop).
+ACCESSION   IMGT_TRAC_nt
+VERSION     IMGT_TRAC_nt
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..411
+                     /organism="Mus musculus"
+     CDS             1..411
+                     /label="TRAC constant region (mouse TRAC*01)"
+                     /codon_start=1
+                     /translation="DIQNPEPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTFIT
+                     DKTVLDMKAMDSKSNGAIAWSNQTSFTCQDIFKETNATYPSSDVPCDATLTEKSFETDM
+                     NLNFQNLSVMGLRILLLKVAGFNLLMTLRLWSS"
+     misc_feature    1
+                     /label="J/C split-codon base (first nt)"
+                     /note="first nucleotide belongs to the J exon's last base;
+                     the reference codon is GAC = D. IMGT 'n'/(G) convention; it
+                     is A/G/T/C -> N/D/Y/H depending on the TRAJ gene"
+     misc_feature    142..144
+                     /label="T48 codon ACT (native; target of Cys engineering)"
+                     /note="native Thr48; replaced by Cys in the engineered
+                     version (Cohen 2007 Cancer Res 67:3898; Kuball 2007 Blood
+                     109:2331)"
+     misc_feature    235..240
+                     /label="BsaI site (removed in the domesticated version)"
+                     /note="BsaI recognition site at nt 235-240 of the native
+                     IMGT sequence"
+     misc_feature    47..52
+                     /label="BsaI site (removed in the domesticated version)"
+                     /note="BsaI recognition site at nt 47-52 of the native IMGT
+                     sequence"
+     misc_feature    223..228
+                     /label="EcoRV site (removed in the domesticated version)"
+                     /note="EcoRV recognition site at nt 223-228 of the native
+                     IMGT sequence"
+ORIGIN
+        1 gacatccaga acccagaacc tgctgtgtac cagttaaaag atcctcggtc tcaggacagc
+       61 accctctgcc tgttcaccga ctttgactcc caaatcaatg tgccgaaaac catggaatct
+      121 ggaacgttca tcactgacaa aactgtgctg gacatgaaag ctatggattc caagagcaat
+      181 ggggccattg cctggagcaa ccagacaagc ttcacctgcc aagatatctt caaagagacc
+      241 aacgccacct accccagttc agacgttccc tgtgatgcca cgttgactga gaaaagcttt
+      301 gaaacagata tgaacctaaa ctttcaaaac ctgtcagtta tgggactccg aatcctcctg
+      361 ctgaaagtag ccggatttaa cctgctcatg acgctgaggc tgtggtccag t
+//
