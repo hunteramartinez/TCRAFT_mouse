@@ -1,0 +1,43 @@
+LOCUS       IMGT_TRAC_LVL-Cy         137 aa            linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRAC with T48C + S112L + G115V (IMGT_TRAC_LVL-Cys_aa.fa); NOT
+            used, reference only.
+ACCESSION   IMGT_TRAC_LVL-Cys_aa
+VERSION     IMGT_TRAC_LVL-Cys_aa
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..137
+                     /organism="Mus musculus"
+                     /note="TRAC LVL-Cys (reference file)"
+     misc_feature    1
+                     /label="J/C split-codon residue (X)"
+                     /note="IMGT 'X': residue encoded across the J/C splice, (J
+                     last nt)+AC; it is N, D, Y or H depending on the TRAJ gene
+                     (TRAC itself continues IQN...)"
+     misc_feature    48
+                     /label="T48C"
+                     /note="engineered interchain disulfide: Thr48->Cys (Cohen
+                     2007 Cancer Res 67:3898; Kuball 2007 Blood 109:2331)"
+     misc_feature    112
+                     /label="S112L"
+                     /note="LVL transmembrane hydrophobic mutation: Ser112->Leu
+                     (Haga-Friedman 2012 J Immunol 188:5538 (defined for the TCR
+                     alpha chain))"
+     misc_feature    115
+                     /label="G115V"
+                     /note="LVL transmembrane hydrophobic mutation: Gly115->Val
+                     (Haga-Friedman 2012 J Immunol 188:5538 (defined for the TCR
+                     alpha chain))"
+     misc_feature    112..115
+                     /label="TM region targeted by LVL (112-115)"
+                     /note="native TM motif
+                     N110-L111-S112-V113-M114-G115-L116-R117-I118-L119-L120; LVL
+                     replaces S112 and G115 (reference file) -- the supplied
+                     pMSCV TCR vector also has M114I (NLLVIVLRILL)"
+ORIGIN
+        1 xiqnpepavy qlkdprsqds tlclftdfds qinvpktmes gtfitdkcvl dmkamdsksn
+       61 gaiawsnqts ftcqdifket natypssdvp cdatlteksf etdmnlnfqn llvmvlrill
+      121 lkvagfnllm tlrlwss
+//

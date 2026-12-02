@@ -155,7 +155,11 @@ The files below mirror the human files one-to-one (same schemas):
 (gene blocks), `TRJ_seqs.csv`, `TRAC_protein.txt`, `TRBC1_protein.txt`, `TRAC_nt_conserved.txt`, `RAKR_GSG_P2A.txt`,
 `Oligo_Components.json`, `mouse_codon_usage.json`; plus the mouse-specific `V_reference_aa.csv`,
 `mouse_V_consensus.csv`, `mouse_J_from_data.csv`, `overhang_sets.json` and `mouse_constants_cys_nt.fa`.
-(`imgt_genes_*` and `mouse_J_FR4.csv` are inputs to the build scripts. `cellranger_genes*`, `mm_*_HDR_sequences.fa`,
+Annotated protein GenBank files of the constant regions (for viewing in SnapGene; not read by the pipeline) are in
+`imgt_genes_aa/*.gb`, built by `scripts/build_constant_genbanks.py`: `IMGT_TRAC_aa`, `IMGT_TRAC_Cys_aa` (T48C, the form used),
+`IMGT_TRAC_LVL-Cys_aa`, `IMGT_TRAC_LVL_aa` (LVL only; derived), `IMGT_TRBC1_aa`, `IMGT_TRBC1_Cys_aa` (S57C, the form used).
+Mutations are annotated with positions counted from the J/C split-codon residue as 1. LVL exists only for TRAC (it is a TCRα
+transmembrane design). (`imgt_genes_*` and `mouse_J_FR4.csv` are inputs to the build scripts. `cellranger_genes*`, `mm_*_HDR_sequences.fa`,
 `tcr_antibodies/`, the zip files and the human tables in `TCRAFT/references/` are leftovers from the HDR work / human
 provenance and are not read by the pipeline. `P2A.txt` is the original human GSG-P2A, superseded by `RAKR_GSG_P2A.txt`.)
 

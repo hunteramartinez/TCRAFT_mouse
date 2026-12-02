@@ -1,0 +1,28 @@
+LOCUS       IMGT_TRBC1_aa            173 aa            linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRBC1*01, native (from the constant-domain start; upstream EX0
+            residues omitted); annotated target position.
+ACCESSION   IMGT_TRBC1_aa
+VERSION     IMGT_TRBC1_aa
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..173
+                     /organism="Mus musculus"
+                     /note="TRBC1*01 native"
+     misc_feature    1
+                     /label="J/C split-codon residue (X)"
+                     /note="IMGT 'X': residue encoded across the J/C splice;
+                     mouse TRBC begins (G)AG GAT CTG = E-D-L, so X = Glu in
+                     TRBC1"
+     misc_feature    57
+                     /label="S57 (native; target of Cys engineering)"
+                     /note="native Ser57; replaced in the Cys engineering
+                     versions (Cohen 2007 Cancer Res 67:3898; Kuball 2007 Blood
+                     109:2331)"
+ORIGIN
+        1 edlrnvtppk vslfepskae iankqkatlv clargffpdh velswwvngk evhsgvstdp
+       61 qaykesnysy clssrlrvsa tfwhnprnhf rcqvqfhgls eedkwpegsp kpvtqnisae
+      121 awgradcgit sasyqqgvls atilyeillg katlyavlvs tlvvmamvkr kns
+//

@@ -1,0 +1,27 @@
+LOCUS       IMGT_TRBC1_Cys_a         173 aa            linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRBC1 with S57C (IMGT_TRBC1_Cys_aa.fa); the form used by this
+            pipeline.
+ACCESSION   IMGT_TRBC1_Cys_aa
+VERSION     IMGT_TRBC1_Cys_aa
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..173
+                     /organism="Mus musculus"
+                     /note="TRBC1 S57C"
+     misc_feature    1
+                     /label="J/C split-codon residue (X)"
+                     /note="IMGT 'X': residue encoded across the J/C splice;
+                     mouse TRBC begins (G)AG GAT CTG = E-D-L, so X = Glu in
+                     TRBC1"
+     misc_feature    57
+                     /label="S57C"
+                     /note="engineered interchain disulfide: Ser57->Cys (Cohen
+                     2007 Cancer Res 67:3898; Kuball 2007 Blood 109:2331)"
+ORIGIN
+        1 xdlrnvtppk vslfepskae iankqkatlv clargffpdh velswwvngk evhsgvctdp
+       61 qaykesnysy clssrlrvsa tfwhnprnhf rcqvqfhgls eedkwpegsp kpvtqnisae
+      121 awgradcgit sasyqqgvls atilyeillg katlyavlvs tlvvmamvkr kns
+//
