@@ -31,6 +31,7 @@ from Bio.Seq import Seq
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from TCRAFT.Generate import create_CDR3_oligo  # noqa: E402
+from TCRAFT.clutchbio_features import clone_features, write as write_features  # noqa: E402
 
 REF = ROOT / "TCRAFT" / "references" / "mouse"
 VEC = REF / "vectors"
@@ -141,6 +142,15 @@ def route_clutchbio(t, a, oligo, pool, p, out):
     print(f"[clutchbio] wrote {csv_path.name} (parts: oligo {len(p['oligo_inner'])} nt, TRBV vector {len(S1)} nt, TRAV donor {len(p['trav_donor_part'])} nt, destination {len(dest)} nt)")
     print(f"            expected final {len(FIN)} bp, ORF {len(prot) - 1} aa | " + " | ".join(f"{k}: {'ok' if v else 'FAIL'}" for k, v in checks.items()))
     assert all(checks.values()), checks
+    # feature table for ClutchBio's auto-annotation (Name, Sequence, Type, Notes): exact DNA of this clone, each checked against the final plasmid
+    trj = pd.read_csv(REF / "TRJ_seqs.csv").set_index("TRJ").seq.to_dict()
+    feats = clone_features(t, oligo, p, trj)
+    ring = FIN + FIN[:300]
+    for f in feats:
+        n = ring.count(f["Sequence"]) + ring.count(rc(f["Sequence"]))
+        assert n == 1, f"feature {f['Name']} occurs {n} times in the final plasmid"
+    fdf = write_features(feats, str(out / f"clone_{cn}_features"))
+    print(f"            wrote clone_{cn}_features.csv/.tsv: {len(fdf)} features, each found exactly once in the final plasmid")
     return csv_path
 
 

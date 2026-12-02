@@ -145,6 +145,21 @@ uv run python TCRAFT/scripts/design_clone.py --clone-id 9686 --clonotypes input_
 - The oligo must be **PCR-amplified to double-stranded DNA** (primers `ACGCCAGATCCG` / `ACGGTCTGAGTCG`, from the oligo's
   flanks) before Step 1, because BbsI only cuts double-stranded DNA.
 
+### Feature tables for ClutchBio auto-annotation
+
+Tables with columns `Name, Sequence, Type, Notes` (Type is always `misc`), written as `.csv` and `.tsv` by
+`TCRAFT/clutchbio_features.py`:
+
+- `references/mouse/clutchbio_features/TCRAFT_mouse_library_features.*`: fixed sequences present in every build: 22 TRBV and 85
+  TRAV V-gene blocks (89 TRAV names; identical blocks share a row), the invariant tails of the Cys constants (`TRBC1_Cys_S57C`,
+  `TRAC_Cys_T48C`; their first 30 nt are re-coded per V gene) and the `furin_RAKR` and `GSG-P2A` linker. Each was checked to occur
+  exactly once in the assembled final plasmid of a pool A clone (9686) and a pool B clone (15276).
+- `references/mouse/clutchbio_features/TCRAFT_mouse_J_germline_reference.*`: the germline nucleotide core (FR4) of all 55 J genes
+  (from the Cell Ranger GRCm38 reference). **Reference only:** J DNA is re-synthesized per TCR with random synonymous codons, so
+  these do not match built plasmids exactly (about 70-77% identity in clone 9686).
+- `output/clone_<id>/clutchbio/clone_<id>_features.*` (from `design_clone.py`): the exact DNA of one designed clone (V genes, CDR3
+  and J segments, full constants, linker), each checked to occur once in that clone's final plasmid.
+
 ## Reference tables (`TCRAFT/references/mouse/`)
 
 The pipeline reads only this folder. The human tables in `TCRAFT/references/` are kept for provenance and are not used.
