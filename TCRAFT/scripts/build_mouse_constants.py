@@ -5,7 +5,8 @@ mouse TCRAFT cassette (TRBV-TRBC-P2A-TRAV-TRAC), starting at the first full codo
 J segment (TRAC: D-I-Q..., TRBC: E-D-L...), and report how many 4-nt overhangs can be written
 into the N-terminal window of each constant by synonymous recoding.
 
-Engineering (LVL transmembrane mutation intentionally NOT applied):
+Engineering (cysteines after Cohen et al. 2007 Cancer Res 67:3898 and Kuball et al. 2007 Blood 109:2331; see docs/;
+LVL transmembrane mutation (Haga-Friedman et al. 2012 J Immunol 188:5538) intentionally NOT applied):
   TRAC : T48C   (...DK[T>C]VLDM...)
   TRBC : S57C   (...GV[S>C]TDP...)
 Protein output is checked against references/mouse/imgt_genes_aa/IMGT_TRAC_LVL-Cys_aa.fa

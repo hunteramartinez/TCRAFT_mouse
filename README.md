@@ -23,7 +23,7 @@ TRBV ─ CDR3β ─ TRBJ ─ TRBC1(Cys) ─ RAKR ─ GSG-P2A ─ TRAV ─ CDR3α
   (`RAKRGSGATNFSLLKQAGDVEENPGP`), copied from the supplied pMSCV TCR vector (`references/mouse/RAKR_GSG_P2A.txt`). The human
   TCRAFT linker has no furin site, because human TRBC ends in `…KRKDSRG`; mouse TRBC1 ends at `…KRKNS`, so the site is added.
 - **Constants:** Cys-engineered mouse TRBC1 (S57C, `GVSTDP`→`GVCTDP`) and TRAC (T48C, `DKTVLD`→`DKCVLD`) for preferential α/β pairing; positions count
-  the J/C split-codon residue as 1. The LVL transmembrane mutation is **not** applied (native TM tails). All TCRs use TRBC1.
+  the J/C split-codon residue as 1 (Cohen *et al.* 2007; Kuball *et al.* 2007; see References). The LVL transmembrane mutation is **not** applied (native TM tails). All TCRs use TRBC1.
 - **Oligo layout** (identical to human): `fwd primer | BbsI | TRBV-right | CDR3β-J | TRBC-left | BsmBI-or-BsaI middle
   site | TRAV-right | CDR3α-J | TRAC-left | BbsI | rev primer`.
 - **Three Golden Gate steps:** (1) the oligo is ligated into TRBV–TRAC vectors with BbsI; (2) a TRBC1-P2A-TRAV insert is
@@ -237,6 +237,22 @@ Full run on all **164,646** paired clones of HAM-07-007-012 (97% singletons; eve
 - Only genes seen in the source clonotype table are supported (10 further J genes in IMGT have no data and are omitted).
 - Step-2 pool B (BsaI) designs were tested in silico only on one extra clone (clone 15276, TRAV14-3).
 - Overhang fidelity numbers are model predictions.
+
+## References
+
+- **Constant-region cysteines (T48C in TRAC, S57C in TRBC; an extra interchain disulfide for preferential α/β pairing):**
+  - Cohen CJ *et al.* Enhanced antitumor activity of T cells engineered to express T-cell receptors with a second disulfide
+    bond. *Cancer Res* 2007;67(8):3898-3903 (`docs/mouse_constant_cysteine_mutation_locations.pdf`). Thr48 of the α chain and
+    Ser57 of the β chain were replaced by cysteine.
+  - Kuball J *et al.* Facilitating matched pairing and expression of TCR chains introduced into human T cells. *Blood*
+    2007;109:2331-2338 (`docs/trbc_cys_mutation_mouse.pdf`). Residue 48 of Cα (Thr→Cys) and residue 57 of Cβ (Ser→Cys).
+  - Both papers work in human T cells (human and murine constant domains); we apply the same two positions to the mouse
+    constants, where the native residues are `DK`**T**`VLD` (TRAC) and `GV`**S**`TDP` (TRBC), as checked against the sequences.
+- **LVL transmembrane mutation (not applied here):** Haga-Friedman A, Horovitz-Fried M, Cohen CJ. Incorporation of
+  transmembrane hydrophobic mutations in the TCR enhance its surface expression and T cell functional avidity. *J Immunol*
+  188(11):5538-5546 (2012) (`docs/lvl_mutation_tcr_expression.pdf`). The supplied pMSCV TCR vector carries this form; our
+  constants keep the native transmembrane tails.
+- TCRAFT method: Gaglione *et al.* *Immunity* 2026 (`docs/gaglione_et_al.pdf`).
 
 ## Version
 1.1.0+mouse (human TCRAFT 1.1.0 → mouse implementation)
