@@ -1,0 +1,14 @@
+﻿Design ID,Gene Symbol,Position,Strand,Sequence,PAM,On-Target Score,Off-Target Score,dbSNP ID,SNP Location,Well Position,Notes
+Mm.Cas9.TRAC.sgRNA1,Trac,0,plus,GGGGCACCACTCACCTGAAC,TGG,80,70,,N/A,,exon_intron_targeting
+Mm.Cas9.TRAC.sgRNA2,Trac,0,plus,AATTGTTTGACTGGACCCAC,TGG,93,74,,N/A,,promoter targeting
+Mm.Cas9.TRAC.sgRNA.Rowe,Trac,,negative,GAGACCGAGGATCTTTTAAC,,61,80,,,,rowe et al JCI insight 2026
+Mm.Cas9.TRAC.sgRNA.HDR,Trac,,plus,GTTAAAAGATCCTCGGTCTC,AGG,52,79,,,,to work with HDR template
+Mm.Cas9.TRAC.sgRNA.HDR.Mathis,Trac,,plus,TATGGATTCCAAGAGCAATG,,79,26,,,,WILL NOT WORK Chi et al. Immunity 2026 TCR origin paper
+CD.Cas9.CTSN1115.AA,"Trbc1, Trbc2",141,plus,ATGGCAAGGAGGTCCACAGT,GGG,89,32,,,,WILL NOT WORK
+CD.Cas9.CTSN1115.AC,"Trbc1, Trbc2",111,plus,CTGACCACGTGGAGCTGAGC,TGG,82,32,,,,WILL NOT WORK
+CD.Cas9.CTSN1115.AW,"Trbc1, Trbc2",7,plus,GAGAAATGTGACTCCACCCA,AGG,86,0,,,,
+Mm.Cas9.TRBC.sgRNA.Rowe,"Trbc1, Trbc2",,,GCCCCTGGCCAAGCACACGA,,57,61,,,,LEAD CANDIDATE rowe_et_al_trbc_guide; same as our AB TRBC guide
+Mm.Cas9.TRBC.sgRNA.HDR.Mathis,"Trbc1, Trbc2",,,CTGGTGGGTGAATGGCAAGG,,51,0,,,,Chi et al. Immunity 2026 TCR origin paper
+CD.Cas9.FFVW8301.AB,"Trbc1, Trbc2",84,-,GCCCCTGGCCAAGCACACGA,GGG,57,61,,N/A,,LEAD CANDIDATE; mutating PAM in our sequence
+CD.Cas9.FFVW8301.AE,"Trbc1, Trbc2",157,-,GGTCCGTGCTGACCCCACTG,TGG,53,62,,N/A,,WILL NOT LIKELY WORK 1bp mistmatch with our sequence PAM INTACT
+CD.Cas9.FFVW8301.AF,"Trbc1, Trbc2",270,plus,GCTGCCAAGTGCAGTTCCAT,GGG,64,44,,N/A,,WILL NOT WORK

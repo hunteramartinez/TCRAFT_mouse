@@ -14,6 +14,7 @@ Protein output is checked against references/mouse/imgt_genes_aa/IMGT_TRAC_LVL-C
 
 usage: uv run python TCRAFT/scripts/build_mouse_constants.py
 """
+import argparse
 from itertools import product
 from pathlib import Path
 
@@ -93,6 +94,11 @@ def main():
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from TCRAFT.overhang_tools import clean_nt, count_problems
+    from TCRAFT.sgrna_tools import pam_edit, scan, select
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sgrna", help="guides to protect the constants from (default: references/mouse/sgrna/selected.txt)")
+    sel = select(ap.parse_args().sgrna)
+    print("selected guides:", ", ".join(n for n, _ in sel) or "none")
     usage = json.load(open(REF / "mouse_codon_usage.json"))
     for nm, seq in (("TRAC", trac_cys), ("TRBC1", trbc_cys)):
         print(f"{nm}: screened-site hits before domestication: "
@@ -108,11 +114,42 @@ def main():
     assert p_trbc[: len(ref_trbc)] == ref_trbc, "TRBC1 protein mismatch vs TRBC1_Cys reference"
     print(f"TRAC Cys: {len(p_trac)} aa  starts {p_trac[:12]}  | TRBC1 Cys: {len(p_trbc)} aa  starts {p_trbc[:12]}")
 
+    # unedited (Cys + domesticated) reference, kept for the annotated GenBank files
+    hdr = {"TRAC": ">TRAC_Cys_T48C_no-stop  (starts at D codon after J; LVL not applied; domesticated)",
+           "TRBC1": ">TRBC1_Cys_S57C_no-stop (starts at E codon after J; domesticated)"}
+    with open(REF / "mouse_constants_cys_unedited_nt.fa", "w") as fh:
+        fh.write(hdr["TRAC"] + "\n" + trac_cys + "\n" + hdr["TRBC1"] + "\n" + trbc_cys + "\n")
+
+    # synonymous PAM edits so the selected sgRNAs (references/mouse/sgrna/selected.txt, or --sgrna) do not recognise the constants
+    consts = {"TRAC": trac_cys.upper(), "TRBC1": trbc_cys.upper()}
+    edits = []
+    for gid, g in sel:
+        for _ in range(3):
+            todo = [(nm, h) for nm, seq in consts.items() for h in scan({nm: seq}, {gid: g}) if h[4] == 0 or h[6][1:] == "GG"]
+            if not todo:
+                break
+            nm, h = todo[0]
+            e = pam_edit(consts[nm], h, usage, count_problems)
+            if e is None:
+                raise SystemExit(f"{gid}: recognises {nm} (mm={h[4]}, PAM {h[6]}) and no synonymous change breaks its PAM outside the first 10 codons")
+            ci, old, new, pb, pa = e
+            consts[nm] = consts[nm][:3 * ci] + new + consts[nm][3 * ci + 3:]
+            edits.append(dict(guide=gid, sequence=g, gene=nm, codon=ci + 1, aa=str(Seq(old).translate()), old=old, new=new, pam_before=pb, pam_after=pa))
+            print(f"PAM edit for {gid}: {nm} codon {ci + 1} ({edits[-1]['aa']}) {old}>{new}; PAM {pb} -> {pa}")
+        for nm, seq in consts.items():
+            left = [x for x in scan({nm: seq}, {gid: g}) if x[4] <= 1 and x[6][1:] in ("GG",)]
+            if left:
+                print(f"WARNING: {gid} still recognises {nm} with {left[0][4]} mismatch(es), PAM {left[0][6]} (not PAM-editable); see check_sgrna.py")
+    trac_cys, trbc_cys = consts["TRAC"].lower(), consts["TRBC1"].lower()
+    assert str(Seq(trac_cys).translate()) == p_trac and str(Seq(trbc_cys).translate()) == p_trbc, "PAM edit changed a protein"
+    json.dump(edits, open(REF / "mouse_constants_pam_edits.json", "w"), indent=1)
+
     out = REF / "mouse_constants_cys_nt.fa"
     with open(out, "w") as fh:
-        fh.write(">TRAC_Cys_T48C_no-stop  (starts at D codon after J; LVL not applied; domesticated)\n" + trac_cys + "\n")
-        fh.write(">TRBC1_Cys_S57C_no-stop (starts at E codon after J; domesticated)\n" + trbc_cys + "\n")
-    print("wrote", out)
+        for nm, k in (("TRAC", trac_cys), ("TRBC1", trbc_cys)):
+            e = [f"{x['gene']} codon {x['codon']} {x['old']}>{x['new']} for {x['guide']}" for x in edits if x["gene"] == nm]
+            fh.write(hdr[nm] + (f"; PAM edit: {'; '.join(e)}" if e else "") + "\n" + k + "\n")
+    print("wrote", out, f"({len(edits)} PAM edit(s))")
 
     for name, nt in (("TRAC", trac_cys), ("TRBC1", trbc_cys)):
         ohs = windows_overhangs(nt, n_codons=10)

@@ -30,6 +30,7 @@ from Bio.Seq import Seq
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from TCRAFT.sgrna_tools import select  # noqa: E402
 from TCRAFT.Generate import create_CDR3_oligo  # noqa: E402
 
 REF = ROOT / "TCRAFT" / "references" / "mouse"
@@ -193,6 +194,8 @@ def main():
     ap.add_argument("--name", help="short clone label used in file/part names (default: clone id)")
     ap.add_argument("--oligo-csv", help="reuse an existing All_*_CDR3_oligos.csv row for this TCR")
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--sgrna", help="guides you will use (Design IDs / 20-nt sequences, comma-separated, or a text file; default references/mouse/sgrna/selected.txt): "
+                                    "every sequence written for this clone is scanned and the run fails if a guide recognises it (see check_sgrna.py)")
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--prefix", default="JF", help="ClutchBio part-name initials (fJF0001 / pJF0002 ...)")
     ap.add_argument("--start-number", type=int, default=1)
@@ -216,6 +219,12 @@ def main():
         route_vector(t, a, oligo, pool, p, out / "vector_plan", o_csv)
     if "fragments" in routes:
         route_fragments(t, a, out / "fragments", o_csv)
+    if a.sgrna or select():
+        r = subprocess.run([sys.executable, str(Path(__file__).parent / "check_sgrna.py")] + (["--sgrna", a.sgrna] if a.sgrna else []) + [ "--clone-dir", str(out), "--sets", "clone", "--out", str(out / "sgrna_check")],
+                           capture_output=True, text=True)
+        print("[sgrna]    " + "\n[sgrna]    ".join(l.strip() for l in r.stdout.splitlines() if l.strip().startswith(("selected", "ok", "ERROR", "WARN"))))
+        if r.returncode:
+            sys.exit("sgRNA check failed: a selected guide recognises the sequences above (details: " + str(out / "sgrna_check" / "sgrna_hits.csv") + ")")
 
 
 if __name__ == "__main__":

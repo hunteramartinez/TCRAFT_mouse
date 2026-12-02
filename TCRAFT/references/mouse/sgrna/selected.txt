@@ -1,0 +1,5 @@
+# sgRNAs this library will be used with (Design IDs from sgrna_trac_trbc.csv, or 20-nt sequences). One per line.
+# build_mouse_constants.py recodes the TRAC/TRBC1 constants so these guides do not recognise them (synonymous PAM edit),
+# and check_sgrna.py / design_clone.py fail if any sequence we build is still recognised. --sgrna overrides this file.
+CD.Cas9.FFVW8301.AB     # TRBC1/2 (lead candidate)
+Mm.Cas9.TRAC.sgRNA1     # TRAC exon 1 / intron 1 boundary

@@ -16,6 +16,7 @@ Every annotated residue is checked against the sequence; the script stops if a c
 
 usage: uv run python TCRAFT/scripts/build_constant_genbanks.py
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -146,7 +147,7 @@ def nt_files():
     Cys sequences are copied from mouse_constants_cys_nt.fa (built by build_mouse_constants.py: Cys codon + synonymous
     removal of BsaI/BsmBI/BbsI/SapI/XbaI/EcoRI/XhoI/EcoRV/NotI sites); native from the IMGT nt FASTAs. Each synonymous
     codon change is annotated with the site it removes; the script stops if a claim does not hold."""
-    cys_all = {r.id.split()[0]: str(r.seq).upper() for r in SeqIO.parse(REFM / "mouse_constants_cys_nt.fa", "fasta")}
+    cys_all = {r.id.split()[0]: str(r.seq).upper() for r in SeqIO.parse(REFM / "mouse_constants_cys_unedited_nt.fa", "fasta")}
     nat_c = {r.id.split("|")[1]: str(r.seq).upper() for r in SeqIO.parse(DNT / "IMGT_TRAC_nt.fa", "fasta")}
     nat_b = {r.id.split("|")[1]: str(r.seq).upper() for r in SeqIO.parse(DNT / "IMGT_TRBC_nt.fa", "fasta")}
     na = "G" + nat_c["TRAC*01"][1:]                      # IMGT 'n' = the J-exon's last nt; (G)AC = Asp in the reference
@@ -198,8 +199,30 @@ def nt_files():
                           split] + extra
             SeqIO.write(r, DNT / f"{name}.gb", "genbank")
         out = DNT / f"IMGT_{gene}_Cys_nt.fa"
-        out.write_text(f">IMGT_{gene}_Cys_nt | {what} Cys-engineered ({naa}{cpos}C), domesticated; copy of mouse_constants_cys_nt.fa | {len(cys)} nt\n{cys}\n")
+        out.write_text(f">IMGT_{gene}_Cys_nt | {what} Cys-engineered ({naa}{cpos}C), domesticated; copy of mouse_constants_cys_unedited_nt.fa | {len(cys)} nt\n{cys}\n")
         assert "".join(l.strip() for l in open(out) if not l.startswith(">")) == cys
+        for e in [x for x in json.load(open(REFM / "mouse_constants_pam_edits.json")) if x["gene"] == gene]:
+            ci = e["codon"] - 1
+            assert cod(cys, ci) == e["old"] and cod(nat, ci) == e["old"], f"{gene}: PAM-edit codon {e['codon']} differs from {e['old']}"
+            ef = feat(3 * ci + 1, 3 * ci + 3, f"PAM edit {e['old']}>{e['new']} (codon {e['codon']}, {e['aa']}), {e['guide']}",
+                      f"synonymous; the protein is unchanged. Breaks the PAM of {e['guide']} ({e['sequence']}): minus/plus-strand PAM {e['pam_before']} -> {e['pam_after']} "
+                      f"(neither NGG nor NAG), so Cas9 guided by it does not recognise the transgene constant. Endogenous genes keep the PAM. "
+                      f"Applied by build_mouse_constants.py; this is the sequence the pipeline uses.")
+            for tag, seq0, extra, desc in (("", nat, tgt + feats_nat, f"Mouse {gene} native IMGT nucleotide sequence + PAM edit for {e['guide']}"),
+                                           ("Cys_", cys, feats_cys, f"Mouse {gene} Cys-engineered, domesticated + synonymous PAM edit {e['old']}>{e['new']} for {e['guide']}; the form the pipeline uses")):
+                s2 = seq0[:3 * ci] + e["new"] + seq0[3 * ci + 3:]
+                assert str(Seq(s2).translate()) == str(Seq(seq0).translate())
+                name = f"IMGT_{gene}_{tag}PAMmut_nt"
+                r = SeqRecord(Seq(s2), id=name, name=name[:16], description=desc, annotations={"molecule_type": "DNA", "topology": "linear", "organism": "Mus musculus"})
+                r.features = [SeqFeature(FeatureLocation(0, len(s2)), type="source", qualifiers={"organism": ["Mus musculus"]}),
+                              SeqFeature(FeatureLocation(0, len(s2)), type="CDS", qualifiers={"label": [what + (" Cys" if tag else "")], "codon_start": ["1"], "translation": [str(Seq(s2).translate())]}),
+                              split] + sorted(extra + [ef], key=lambda f: int(f.location.start))
+                SeqIO.write(r, DNT / f"{name}.gb", "genbank")
+                (DNT / f"{name}.fa").write_text(f">{name} | {desc} | {len(s2)} nt\n{s2}\n")
+                if tag:
+                    pipe = next(str(x.seq).upper() for x in SeqIO.parse(REFM / "mouse_constants_cys_nt.fa", "fasta") if x.id.startswith(gene))
+                    assert pipe == s2, f"{name} differs from mouse_constants_cys_nt.fa"
+                print(f"  {name}: {len(s2)} nt, codon {e['codon']} {e['old']}>{e['new']}")
         print(f"{gene}: native {len(nat)} nt -> Cys {len(cys)} nt | {naa}{cpos}C codon {cod(nat, cpos - 1)}>{cod(cys, cpos - 1)} | {n_syn} synonymous changes, each removing a screened site | {len(feats_nat)} native sites annotated")
 
 

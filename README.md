@@ -208,6 +208,29 @@ Complete plasmid sequences for **our own vector plan** (whole-plasmid synthesis,
 - The E. coli promoter/RBS of the GFP dropout (BBa_J23119, BBa_B0034) were typed from standard parts, not from a supplied
   sequence: verify by sequencing.
 
+### sgRNAs: keeping the guides off our constructs
+
+The knock-out/knock-in guides you plan to use are listed in `references/mouse/sgrna/selected.txt` (Design IDs from the catalog
+`sgrna_trac_trbc.csv`, or 20-nt sequences; `--sgrna` on any script overrides it). They drive two things:
+
+- **PAM edit (`build_mouse_constants.py`).** If a selected guide recognises the TRAC or TRBC1 constant, one synonymous codon change
+  breaks its PAM (new PAM neither NGG nor NAG; no screened site added; highest mouse codon usage; never in the first 10 codons,
+  which carry the per-V-gene overhangs). Currently `CD.Cas9.FFVW8301.AB`: **TRBC1 Thr28 ACC>ACA** (PAM GGG>GTG). The edits are
+  recorded in `mouse_constants_pam_edits.json`; `mouse_constants_cys_nt.fa` is the edited sequence the tables and plasmids use,
+  `mouse_constants_cys_unedited_nt.fa` the same without it. Reference files with the edit annotated:
+  `imgt_genes_nt/IMGT_TRBC1_PAMmut_nt` (native) and `IMGT_TRBC1_Cys_PAMmut_nt` (Cys). After changing the selection re-run the rebuild
+  steps below (overhang sets do not change).
+- **Check step (`scripts/check_sgrna.py`, and `design_clone.py` for each clone).** Scans constants, per-V-gene variants, V blocks,
+  plasmids, oligos and a clone's outputs on both strands (<= 4 mismatches + NGG, <= 3 + NAG) and exits 1 on any ERROR (NGG with
+  <= 2 mismatches, or a perfect NAG). 3-4 mismatch sites are WARNings (positions listed; `--strict` makes them errors). A selected
+  guide that finds nothing in the genomic/cDNA control is also warned about. Intron-spanning guides (e.g. TRAC sgRNA1) are safe on
+  our cDNA constant because the intronic half of the protospacer is absent.
+
+```bash
+uv run python TCRAFT/scripts/check_sgrna.py --oligos output/<run>/All_*_CDR3_oligos.csv   # whole library
+uv run python TCRAFT/scripts/design_clone.py ... --sgrna CD.Cas9.FFVW8301.AB                 # one clone (default: selected.txt)
+```
+
 ### Rebuilding the tables
 
 Run in this order (`clonotypes.csv` is the paired clonotype table):
@@ -215,7 +238,7 @@ Run in this order (`clonotypes.csv` is the paired clonotype table):
 ```bash
 uv run python TCRAFT/scripts/build_v_consensus.py clonotypes.csv     # per-gene V consensus (+ IMGT comparison)
 uv run python TCRAFT/scripts/build_j_from_data.py clonotypes.csv     # J segments + TRAJ junction residue
-uv run python TCRAFT/scripts/build_mouse_constants.py                # Cys constants, domesticated, checked vs IMGT
+uv run python TCRAFT/scripts/build_mouse_constants.py                # Cys constants, domesticated, checked vs IMGT, PAM-edited for the selected sgRNAs
 uv run python TCRAFT/scripts/design_overhangs.py                     # overhang-set search → overhang_sets.json
 uv run python TCRAFT/scripts/build_mouse_tables.py                   # all CSV/TXT tables above
 uv run python TCRAFT/scripts/build_mouse_vectors.py                  # complete plasmids, destination vector, GenBank maps

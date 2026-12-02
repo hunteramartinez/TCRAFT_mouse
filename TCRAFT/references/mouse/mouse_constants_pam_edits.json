@@ -1,0 +1,13 @@
+[
+ {
+  "guide": "CD.Cas9.FFVW8301.AB",
+  "sequence": "GCCCCTGGCCAAGCACACGA",
+  "gene": "TRBC1",
+  "codon": 28,
+  "aa": "T",
+  "old": "ACC",
+  "new": "ACA",
+  "pam_before": "GGG",
+  "pam_after": "GTG"
+ }
+]

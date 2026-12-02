@@ -1,0 +1,61 @@
+LOCUS       IMGT_TRBC1_PAMmu         519 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  Mouse TRBC1 native IMGT nucleotide sequence + PAM edit for
+            CD.Cas9.FFVW8301.AB.
+ACCESSION   IMGT_TRBC1_PAMmut_nt
+VERSION     IMGT_TRBC1_PAMmut_nt
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  Mus musculus
+            .
+FEATURES             Location/Qualifiers
+     source          1..519
+                     /organism="Mus musculus"
+     CDS             1..519
+                     /label="TRBC1 constant region (mouse TRBC1*01)"
+                     /codon_start=1
+                     /translation="EDLRNVTPPKVSLFEPSKAEIANKQKATLVCLARGFFPDHVELSW
+                     WVNGKEVHSGVSTDPQAYKESNYSYCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDK
+                     WPEGSPKPVTQNISAEAWGRADCGITSASYQQGVLSATILYEILLGKATLYAVLVSTLV
+                     VMAMVKRKNS"
+     misc_feature    1
+                     /label="J/C split-codon base (first nt)"
+                     /note="first nucleotide belongs to the J exon's last base;
+                     the reference codon is GAG = E. IMGT 'n'/(G) convention"
+     misc_feature    30..35
+                     /label="BsaI site (removed in the domesticated version)"
+                     /note="BsaI recognition site at nt 30-35 of the native IMGT
+                     sequence"
+     misc_feature    82..84
+                     /label="PAM edit ACC>ACA (codon 28, T),
+                     CD.Cas9.FFVW8301.AB"
+                     /note="synonymous; the protein is unchanged. Breaks the PAM
+                     of CD.Cas9.FFVW8301.AB (GCCCCTGGCCAAGCACACGA):
+                     minus/plus-strand PAM GGG -> GTG (neither NGG nor NAG), so
+                     Cas9 guided by it does not recognise the transgene
+                     constant. Endogenous genes keep the PAM. Applied by
+                     build_mouse_constants.py; this is the sequence the pipeline
+                     uses."
+     misc_feature    169..171
+                     /label="S57 codon AGC (native; target of Cys engineering)"
+                     /note="native Ser57; replaced by Cys in the engineered
+                     version (Cohen 2007 Cancer Res 67:3898; Kuball 2007 Blood
+                     109:2331)"
+     misc_feature    231..236
+                     /label="BsaI site (removed in the domesticated version)"
+                     /note="BsaI recognition site at nt 231-236 of the native
+                     IMGT sequence"
+     misc_feature    513..518
+                     /label="EcoRI site (removed in the domesticated version)"
+                     /note="EcoRI recognition site at nt 513-518 of the native
+                     IMGT sequence"
+ORIGIN
+        1 gaggatctga gaaatgtgac tccacccaag gtctccttgt ttgagccatc aaaagcagag
+       61 attgcaaaca aacaaaaggc tacactcgtg tgcttggcca ggggcttctt ccctgaccac
+      121 gtggagctga gctggtgggt gaatggcaag gaggtccaca gtggggtcag cacggaccct
+      181 caggcctaca aggagagcaa ttatagctac tgcctgagca gccgcctgag ggtctctgct
+      241 accttctggc acaatcctcg caaccacttc cgctgccaag tgcagttcca tgggctttca
+      301 gaggaggaca agtggccaga gggctcaccc aaacctgtca cacagaacat cagtgcagag
+      361 gcctggggcc gagcagactg tgggattacc tcagcatcct atcaacaagg ggtcttgtct
+      421 gccaccatcc tctatgagat cctgctaggg aaagccaccc tgtatgctgt gcttgtcagt
+      481 acactggtgg tgatggctat ggtcaaaaga aagaattca
+//
