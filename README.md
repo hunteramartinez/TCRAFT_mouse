@@ -131,6 +131,11 @@ uv run python TCRAFT/scripts/design_clone.py --clone-id 9686 --clonotypes input_
 # or give the TCR explicitly: --trbv TRBV19 --trav TRAV9-1 --trbj TRBJ2-1 --traj TRAJ40 --cdr3b CASSTGGYAEQFF --cdr3a CAVSANTGNYKYVF
 ```
 
+ClutchBio part names follow `<p|f>TCR<clone id><0001…>`: `p` plasmid, `f` linear fragment (the CDR3 oligo), then one ascending
+counter per clone over the parts and assemblies in sheet order. Clone 9686: `fTCR96860001` oligo, `pTCR96860002` TRBV vector,
+`pTCR96860003` TRAV donor, `pTCR96860004` destination, `pTCR96860005`/`…06` Level 1/2 assemblies, `pTCR96860007` final TCR plasmid.
+`--part-prefix` changes `TCR`; the clone id must be numeric (`--clone-id`, or a digits-only `--name`).
+
 | `--route` | What it writes (under `--outdir`) | Use |
 |---|---|---|
 | `clutchbio` | `clutchbio/clone_<id>_clutchbio_inputs.csv` (Level-0 parts + Level 1/2/3 assemblies, same format as `docs/TCRAFT example Genie inputs - 20261117 inputs.csv`) and `clone_<id>_expected_products.fa` | ClutchBio builds the parts and assemblies (BbsI → BsmBI/BsaI → SapI). Parts have no enzyme sites or overhangs in the sequence; the overhangs are in the 5'/3' OH columns. Uses ClutchBio's GFP-PheS destination (`vectors/source/pMSCV_SapI_GFP-PheS_destination_ClutchBio.fa`). |

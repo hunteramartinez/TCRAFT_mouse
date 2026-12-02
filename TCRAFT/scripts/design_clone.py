@@ -96,8 +96,10 @@ def pieces(t, oligo):
 # ------------------------------------------------------------------------------------------------ ClutchBio route
 def route_clutchbio(t, a, oligo, pool, p, out):
     out.mkdir(parents=True, exist_ok=True)
-    n0, pre = a.start_number, a.prefix
-    nm = lambda i, f="p": f"{f}{pre}{n0 + i:04d}"  # noqa: E731
+    clone = str(a.clone_id) if a.clone_id is not None else a.name
+    if not clone.isdigit():
+        raise SystemExit("--route clutchbio names parts <p|f><prefix><clone id><0001...>: give --clone-id, or a digits-only --name")
+    nm = lambda i, f="p": f"{f}{a.part_prefix}{clone}{i + 1:04d}"  # p = plasmid, f = linear fragment  # noqa: E731
     f_oligo, p_trbv, p_trav, p_dest = nm(0, "f"), nm(1), nm(2), nm(3)
     L1, L2, L3 = nm(4), nm(5), nm(6)
     enz = "BsmBI" if pool == "A" else "BsaI"
@@ -197,8 +199,7 @@ def main():
     ap.add_argument("--sgrna", help="guides you will use (Design IDs / 20-nt sequences, comma-separated, or a text file; default references/mouse/sgrna/selected.txt): "
                                     "every sequence written for this clone is scanned and the run fails if a guide recognises it (see check_sgrna.py)")
     ap.add_argument("--outdir", required=True)
-    ap.add_argument("--prefix", default="JF", help="ClutchBio part-name initials (fJF0001 / pJF0002 ...)")
-    ap.add_argument("--start-number", type=int, default=1)
+    ap.add_argument("--part-prefix", default="TCR", help="ClutchBio part names are <p|f><prefix><clone id><0001..>, e.g. pTCR96860001 (p plasmid, f linear fragment)")
     ap.add_argument("--step1-marker", default="CamR"); ap.add_argument("--step2-marker", default="AmpR")
     a = ap.parse_args()
     t = load_tcr(a)
